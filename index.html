@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gerador de techno cyber</title>
-<meta name="claude:search" content="Gerador de música techno cyber que roda no navegador. A pessoa toca em Gerar para criar uma faixa nova, escolhe um clima, mexe em controles de velocidade, peso, sombra, energia e falhas, liga ou troca cada camada, salva e baixa em MP3. Visual verde escuro com chuva de símbolos que caem no ritmo da música. Também: music generator, sequenciador, sintetizador, groovebox.">
+<meta name="claude:search" content="Gerador de música techno cyber que roda no navegador. A pessoa toca em Gerar para criar uma faixa nova, escolhe um clima, mexe em controles de velocidade, peso, sombra, energia e falhas, liga ou troca cada camada, começa do zero montando parte por parte, salva e baixa em MP3. Visual verde escuro com chuva de símbolos que caem no ritmo da música. Também: music generator, sequenciador, sintetizador, groovebox.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=DotGothic16&display=swap">
 <style>
@@ -36,6 +36,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .lanes .swap:hover{color:var(--ink)}
 .swap:active svg{transform:rotate(180deg)}
 .hint{padding:4px 16px 10px;font-size:14px;color:var(--soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tip{display:flex;align-items:center;gap:8px;padding:6px 16px 12px}.tip p{flex:1;padding:0;line-height:1.35}.tip button{flex:none;background:var(--field);font-weight:600;font-size:15px}
+#guide{font-size:16px;color:var(--ink)}[hidden]{display:none!important}
+.lanes .next{background:var(--ink);color:#04170e;text-decoration:none}
 .time{position:relative;display:flex;gap:2px;margin:0 16px;height:46px}
 .time button{padding:0 2px;font-size:13px;background:var(--field);border-radius:4px;overflow:hidden;color:var(--soft);white-space:nowrap}
 .time button.hot{background:#17653a;color:var(--ink)}
@@ -90,7 +93,7 @@ section{padding-inline:28px}}
   <div class="view"><canvas id="cv" role="img" aria-label="Símbolos caindo em sete colunas, uma por camada, no ritmo da música"></canvas>
     <div class="now"><b id="name"></b><span id="info"></span></div></div>
   <div class="lanes" id="lanes"></div>
-  <p class="hint"><span>Toque no nome para ligar ou desligar, e em</span><svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="setas"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg><span>para trocar só aquela parte.</span></p>
+  <div class="tip"><p class="hint" id="hint">Toque no nome para ligar ou desligar. As setas trocam só aquela parte.</p><p class="hint" id="guide" role="status" hidden></p><button id="zero">Começar do zero</button></div>
   <div class="time" id="time"></div>
   <div class="clock"><span id="where"></span><span id="clock"></span></div>
 </div>
@@ -134,7 +137,7 @@ const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t
 const mix=(a,b,c=0)=>{let h=Math.imul(a^0x9E3779B9,0x85EBCA6B)^Math.imul(b+17,0xC2B2AE35)^Math.imul(c+101,0x27D4EB2F);h^=h>>>15;h=Math.imul(h,0x2C1B3C6D);return(h^h>>>13)>>>0};
 const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const hz=m=>440*2**((m-69)/12);
-const SECT=[['Início',.1],['Sobe',.1],['Explosão',.24],['Pausa',.1],['Sobe',.1],['Explosão',.26],['Fim',.1]];
+const SECT=[['Início',.1],['Sobe',.1],['Auge',.24],['Pausa',.1],['Sobe',.1],['Auge',.26],['Fim',.1]];
 // quais camadas tocam em cada parte
 const MASK=[[1,1,0,0,0,0,1],[1,1,1,1,1,0,1],[1,1,1,1,1,1,1],[0,0,0,0,1,1,1],[0,1,1,0,1,1,1],[1,1,1,1,1,1,1],[1,1,1,0,0,0,1]];
 const OPEN=[[.1,.4],[.3,.9],[.6,.8],[.25,.5],[.4,1],[.7,.95],[.5,.1]];
@@ -173,7 +176,7 @@ function note(st,song,deg,oct){
 function events(st,song,step0){
   const step=wrap(song,step0),bar=step>>4,i=step&15,beat=i%4,sec=sectOf(song,bar),on=MASK[sec.i],pr=(bar-sec.at+i/16)/sec.len;
   const open=OPEN[sec.i][0]+(OPEN[sec.i][1]-OPEN[sec.i][0])*pr,en=st.p[3]/100,gl=st.p[4]/100,last=bar==sec.at+sec.len-1,out=[];
-  const rise=sec.n=='Sobe',drop=sec.n=='Explosão',v4=bar%4==3;
+  const rise=sec.n=='Sobe',drop=sec.n=='Auge',v4=bar%4==3;
   const add=(l,k,v,o)=>out.push({l,k,v,open,...o});
   if(on[0]&&!(rise&&last&&i>=8)){
     if(beat==0)add(0,'kick',1);
@@ -400,14 +403,23 @@ const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const secs=()=>60/bpmOf(st.p[0])/4;
 function paintPlay(){$('play').innerHTML=eng?ICON.stop:ICON.play;$('play').setAttribute('aria-label',eng?'Pausar':'Tocar')}
 function paint(){
-  $('name').textContent=nameOf(st);$('info').textContent=bpmOf(st.p[0])+' BPM, '+mmss(song.bars*16*secs())+' de música';
+  $('name').textContent=st.m?nameOf(st):'Tela limpa';$('info').textContent=bpmOf(st.p[0])+' BPM, '+mmss(song.bars*16*secs())+' de música';
   document.querySelectorAll('[data-l]').forEach(b=>{const on=st.m>>b.dataset.l&1;b.className=on?'on':'off';b.setAttribute('aria-pressed',!!on)});
   KNOBS.forEach((k,i)=>{const e=$('k'+i);e.value=st.p[i];e.style.setProperty('--v',st.p[i]+'%');$('o'+i).textContent=k[3]?k[3](st.p[i]):st.p[i]});
   document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',MOODS[b.dataset.i][1].every((x,i)=>x==st.p[i])));
   document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==st.d));
-  $('undo').disabled=!undo.length;
-  if($('time').dataset.d!=st.d){$('time').dataset.d=st.d;$('time').innerHTML=song.sec.map(s=>`<button data-s="${s.at}" class="${s.n=='Explosão'?'hot':''}" style="flex:${s.len} 1 42px">${s.n}</button>`).join('')+'<i></i>'}
+  $('undo').disabled=!undo.length;paintGuide();
+  if($('time').dataset.d!=st.d){$('time').dataset.d=st.d;$('time').innerHTML=song.sec.map(s=>`<button data-s="${s.at}" class="${s.n=='Auge'?'hot':''}" style="flex:${s.len} 1 42px">${s.n}</button>`).join('')+'<i></i>'}
   resetFile();persist();
+}
+// montar do zero: a tela sugere uma parte por vez
+const ORDER=[[0,'Toque em Bumbo para começar a batida.'],[1,'Agora toque em Prato, que dá o balanço.'],[3,'Toque em Baixo para dar peso.'],[2,'Toque em Palma para marcar o ritmo.'],[4,'Toque em Ácido, o som que se retorce.'],[5,'Toque em Sinal para ter melodia.'],[6,'Falta só o Clima, o som de fundo.']];
+let guided=!st.m;
+function paintGuide(){
+  if(!st.m)guided=true;
+  const n=guided&&ORDER.find(([l])=>!(st.m>>l&1));if(guided&&!n)guided=false;
+  $('hint').hidden=!!n;$('guide').hidden=!n;
+  if(n){$('guide').textContent=n[1];document.querySelector(`[data-l="${n[0]}"]`).className='next'}
 }
 const clone=s=>JSON.parse(JSON.stringify(s));
 const remember=()=>{undo.push(clone(st));if(undo.length>50)undo.shift()};
@@ -416,13 +428,14 @@ function change(f){remember();f();refresh()}
 function refresh(){const d=song.bars;song=build(st);if(eng){eng.st=st;eng.song=song;eng.apply();if(song.bars!=d)start(dropAt())}else if(song.bars!=d)pos=dropAt();paint()}
 // faixa nova: já começa na parte forte
 function fresh(f){remember();f();song=build(st);paint();start(dropAt())}
-const roll=()=>{st.s=newSeed();st.v=st.v.map(()=>0)};
+const roll=()=>{st.s=newSeed();st.v=st.v.map(()=>0);if(!st.m||guided)st.m=127;guided=false};
 $('gen').onclick=()=>{fresh(roll);say('')};
 $('rnd').onclick=()=>fresh(()=>{roll();const r=()=>Math.floor(Math.random()*101);st.p=[10+Math.floor(Math.random()*86),25+Math.floor(r()*.75),r(),20+Math.floor(r()*.8),r()];st.m=127});
+$('zero').onclick=()=>{if(eng)stop();remember();st.s=newSeed();st.v=st.v.map(()=>0);st.p=[50,50,50,50,20];st.m=0;guided=true;song=build(st);pos=dropAt();paint();say('')};
 $('play').onclick=()=>eng?stop():start(pos);
 $('undo').onclick=()=>{if(!undo.length)return;const old=st.s;st=undo.pop();if(st.s!=old&&eng){song=build(st);paint();start(dropAt())}else refresh()};
-$('lanes').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.l)change(()=>st.m^=1<<b.dataset.l);else change(()=>{st.v[b.dataset.w]++;st.m|=1<<b.dataset.w})};
+$('lanes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const empty=!st.m;
+  if(b.dataset.l)change(()=>st.m^=1<<b.dataset.l);else change(()=>{st.v[b.dataset.w]++;st.m|=1<<b.dataset.w});if(empty&&!eng)start(dropAt())};
 $('moods').onclick=e=>{const b=e.target.closest('button');if(b)fresh(()=>{roll();st.p=[...MOODS[b.dataset.i][1]]})};
 $('len').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.d!=st.d)change(()=>st.d=+b.dataset.d)};
 $('time').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.s*16)};
@@ -434,14 +447,14 @@ addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|BUTTON/.test(e.target
 // guardar
 function paintSaved(){
   $('saved').replaceChildren(...store.list.map(c=>{const s=dec(c),li=document.createElement('li'),o=document.createElement('button'),x=document.createElement('button'),m=document.createElement('small');
-    o.className='open';o.textContent=nameOf(s);m.textContent=bpmOf(s.p[0])+' BPM, '+s.d+' min';o.append(m);o.onclick=()=>fresh(()=>st=dec(c));
+    o.className='open';o.textContent=nameOf(s);m.textContent=bpmOf(s.p[0])+' BPM, '+s.d+' min';o.append(m);o.onclick=()=>fresh(()=>{st=dec(c);guided=false});
     x.className='del';x.textContent='Apagar';x.setAttribute('aria-label','Apagar '+nameOf(s));x.onclick=()=>{const old=[...store.list];store.list=old.filter(y=>y!=c);persist();paintSaved();
       say(nameOf(s)+' saiu da lista. ');const u=document.createElement('button');u.textContent='Desfazer';u.style.textDecoration='underline';u.onclick=()=>{store.list=old;persist();paintSaved();say('')};$('msg').append(u)};
     li.append(o,x);return li}));
 }
-$('save').onclick=()=>{const c=enc(st);if(!store.list.includes(c))store.list.unshift(c);persist();paintSaved();say(nameOf(st)+' está salva neste aparelho.')};
+$('save').onclick=()=>{if(!st.m)return say('A tela está limpa. Ligue pelo menos uma parte antes de salvar.');const c=enc(st);if(!store.list.includes(c))store.list.unshift(c);persist();paintSaved();say(nameOf(st)+' está salva neste aparelho.')};
 $('copy').onclick=async()=>{const c=enc(st);try{await navigator.clipboard.writeText(c);say('Código copiado. Cole aqui em qualquer aparelho para ouvir a mesma música.')}catch{$('code').value=c;$('code').select();say('Copie o código no campo abaixo.')}};
-$('load').onsubmit=e=>{e.preventDefault();const s=dec($('code').value);if(!s)return say('Esse código não parece completo. Copie de novo e tente outra vez.');fresh(()=>st=s);$('code').value='';say('')};
+$('load').onsubmit=e=>{e.preventDefault();const s=dec($('code').value);if(!s)return say('Esse código não parece completo. Copie de novo e tente outra vez.');fresh(()=>{st=s;guided=false});$('code').value='';say('')};
 let dls=null,file=null,busy=false;
 const prog=p=>{$('mp3').textContent=Math.round(p*100)+'%';$('mp3').style.setProperty('--p',p*100+'%')};
 function resetFile(){if(busy)return;if(file&&file.code!=enc(st))file=null;$('mp3').textContent=file?'Baixar MP3 ('+(file.blob.size/1048576).toFixed(1).replace('.',',')+' MB)':'Preparar MP3';$('mp3').style.setProperty('--p','0%')}
@@ -450,6 +463,7 @@ const allow=d=>{if(d){dls=d;$('mp3').hidden=false}};
 if(window.claude?.use)window.claude.use('downloads').then(allow).catch(()=>{});else allow(viaLink);
 $('mp3').onclick=async()=>{
   if(busy)return;
+  if(!st.m)return say('A tela está limpa. Ligue pelo menos uma parte antes de criar o MP3.');
   if(file){
     try{await dls.save({filename:nameOf(st).normalize('NFD').replace(/[^a-zA-Z0-9 ]/g,'').toLowerCase().replace(/ /g,'-')+'.mp3',data:file.blob});say('Arquivo enviado para o seu aparelho.')}
     catch(e){say(e?.code=='declined'?'Você cancelou. O arquivo continua pronto aqui.':e?.code=='host_unavailable'?'O aplicativo não consegue salvar arquivos. Abra esta página no Chrome para baixar.':'O arquivo não foi baixado. Toque em Baixar para tentar de novo.')}
@@ -492,7 +506,7 @@ function draw(ts){
       for(let q=tail;q>0;q--)glyph(mix(s,e.l,q+Math.floor(ts/160)),live?1:0,x,y-q*cell*.85);
       if(y<=hit+sh)glyph(mix(s,e.l),live?(y>hit-sh?3:2):4,x+jig,y,(big?2:1.35)*(.75+e.v*.3))}}
   flash.forEach((f,l)=>{if(f>.02){g.globalAlpha=f*.8;g.fillStyle='#4dff88';g.fillRect(l*lw+2,hit,lw-4,26);g.globalAlpha=1;flash[l]=f*Math.exp(-dt*9)}});
-  const line=$('time').lastElementChild;if(line)line.style.left=p/(song.bars*16)*100+'%';
+  const line=$('time').lastElementChild;if(line){const sc=sectOf(song,p/16),b=$('time').children[sc.i];line.style.left=b.offsetLeft+b.offsetWidth*(p/16-sc.at)/sc.len+'px'}
   const now=mmss(p*secs())+' / '+mmss(song.bars*16*secs());if($('clock').textContent!=now){$('clock').textContent=now;$('where').textContent=sectOf(song,p/16).n}
 }
 function boot(d){const s=d?.code&&dec(d.code);if(s){st=s;song=build(st)}pos=dropAt();paint();paintPlay();paintSaved();requestAnimationFrame(draw)}
