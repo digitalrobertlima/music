@@ -39,6 +39,9 @@ No site aberto pelo Chrome no Android, a música foi feita para continuar com a 
 | Synthwave | 84 a 118 BPM | sintetizadores e caixa dos anos 80 |
 | Bossa eletrônica | 104 a 140 BPM | violão, aro de caixa, flauta |
 | Trilha de cinema | 58 a 100 BPM | cordas longas, tambores graves, coral |
+| Natal | 84 a 136 BPM | guizos, sinos, caixinha de música, coral |
+
+O estilo Natal usa só timbres e clima da época. As melodias vêm do sorteio, e nenhuma canção natalina foi usada como base.
 
 ## As 10 perguntas
 
@@ -53,7 +56,7 @@ No site aberto pelo Chrome no Android, a música foi feita para continuar com a 
 9. Quanta coisa acontece ao mesmo tempo?
 10. Como ela termina?
 
-A primeira tem 8 opções e as outras têm 7: 8 × 7^9 = **322.828.856** combinações de respostas.
+A primeira tem 9 opções e as outras têm 7: 9 × 7^9 = **363.182.463** combinações de respostas.
 
 ## Semente e código da música
 
@@ -99,7 +102,7 @@ Para testar no computador, baixe o repositório e abra o `index.html` no navegad
 
 ### Regras para mudar o código
 
-- Uma música salva não pode mudar. Não reordene `STY` e não altere os padrões de um estilo existente. Para uma ideia nova, acrescente um estilo no fim da lista e a posição dele na tela em `SHOW`.
+- Uma música salva não pode mudar. Não reordene `STY` e não altere os padrões de um estilo existente. Para uma ideia nova, acrescente um estilo no fim da lista e a posição dele na tela em `SHOW`. O código guarda cada resposta em um só algarismo, então um décimo estilo exige mudar `enc` e `dec`.
 - `QUIZ1` é a primeira edição das perguntas e existe para abrir códigos antigos.
 - A chave `techno-cyber` guarda a lista das pessoas no navegador. Não a renomeie.
 - Não inclua samples nem gravações.
