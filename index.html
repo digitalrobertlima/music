@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gerador de músicas</title>
-<meta name="claude:search" content="Gerador de músicas que roda no navegador. A pessoa responde 10 perguntas só tocando nas opções, como estilo, finalidade, duração e sentimento, e ganha uma faixa nova. Tem techno cyber, funk do Rio, funk de Minas, lo-fi, synthwave, bossa eletrônica e trilha de cinema. Também dá para gerar ao acaso, montar parte por parte, mexer nos controles, salvar e baixar em MP3. Visual verde escuro com chuva de símbolos no ritmo. Também: music generator, groovebox.">
+<meta name="claude:search" content="Gerador de músicas que roda no navegador. A pessoa responde 10 perguntas só tocando nas opções, como estilo, finalidade, duração e sentimento, e ganha uma faixa nova. Tem techno cyber, funk do Rio, funk de Minas, funk de carnaval, lo-fi, synthwave, bossa eletrônica e trilha de cinema. Também dá para gerar ao acaso, montar parte por parte, mexer nos controles, salvar e baixar em MP3. Visual verde escuro com chuva de símbolos no ritmo. Também: music generator, groovebox.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=DotGothic16&display=swap">
 <style>
@@ -86,7 +86,7 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
 #qt{font-size:clamp(28px,7.5vw,40px);line-height:1.08;margin-bottom:16px;outline:0;text-wrap:balance}
 #qo{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;grid-auto-rows:minmax(92px,1fr);max-height:640px}
 #qo button{background:var(--field);display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:12px;font-weight:600;font-size:16px;line-height:1.15;text-align:left;border-radius:14px}
-#qo button:last-child{grid-column:1/-1}
+#qo button:last-child:nth-child(odd){grid-column:1/-1}
 #qo span{flex:1;display:flex;align-items:flex-end;gap:2px;min-height:34px;max-height:70px}#qo i{flex:1;background:var(--glow);border-radius:2px;min-height:3px}
 #qo [aria-pressed=true]{background:var(--ink)!important;color:#04170e}#qo [aria-pressed=true] i{background:#0f7a3c}
 #qinfo{color:var(--soft);font-size:15px;margin-top:14px}#qback{align-self:flex-start;padding:0 14px;margin-top:10px;background:var(--field)}#qback:disabled{display:none}
@@ -262,7 +262,14 @@ const STY=[
   b:['1..15..51..15..5','1..11..15..55..5'],bw:'triangle',bc:.25,bl:2,c_:['x..x..x...x..x..','x.x..x.x..x.x...','..x..x..x..x..x.'],ci:'violao',cl:2.5,ext:[2,4,6,8],pr:[[1,4,0,5],[0,5,1,4],[0,1,2,1],[3,3,0,0]],li:'flauta',ld:.34,air:.3},
  {n:'Trilha de cinema',mx:[1,1.5,.9,.5,1.6,1.3,1],bpm:[58,100],c:'#0b3f6b',z:'1122334466889999',sc:'menor',swing:0,duck:.1,rise:1,kick:[95,.07,.42,.05],sn:'tom',snl:.3,hat:[.1,1.2],
   k:['x...............','x.........x.....','x.....x.........'],s:['................','............x.xo','......x.....x.x.'],h:['................'],o:['................'],p:['................','x..x..x.x..x..x.'],pg:'tom',
-  b:['1...............','1.......1.......'],bw:'sawtooth',bc:.12,bl:7,c_:['x...............'],ci:'cordas',cl:16,ext:[0,2,4,7],pr:[[0,5,2,6],[0,3,5,4],[0,2,5,3],[5,3,0,6]],li:'coral',ld:.24,air:1.3}];
+  b:['1...............','1.......1.......'],bw:'sawtooth',bc:.12,bl:7,c_:['x...............'],ci:'cordas',cl:16,ext:[0,2,4,7],pr:[[0,5,2,6],[0,3,5,4],[0,2,5,3],[5,3,0,6]],li:'coral',ld:.24,air:1.3},
+ // Raiz: o funk que sai no bloco e no trio: batida quebrada rápida e palmas junto de surdo, repique e caixa de bateria, com metais em frases curtas.
+ // bloco liga a chamada do repique antes do auge, a paradinha a cada 8 compassos e o apito
+ {n:'Funk de carnaval',mx:[1,1,1.35,.75,1.2,.85,.9],bpm:[128,160],c:'#a8460f',z:'9119519119519555',sc:'menor',swing:.12,duck:.35,rise:1,bloco:1,room:.35,tail:.4,kick:[180,.04,.22,.4],sn:'clap',snl:.08,hat:[.5,.6],
+  k:['x..x..x...x.....','x..x....x..x..x.','x.....x.x..x....','x..x..x.x.....o.'],s:['....x.......x...','...x..x.....x...','....x..x....x...'],h:['..x...x...x...x.','xoxoxoxoxoxoxoxo','x.xxx.xxx.xxx.xx'],o:['................','..............x.'],
+  p:['x.xx.x.xx.xx.x.x','..xx..xo..xx.xxo','x..x.xx.x..x.xxx','.xx.x.xx.xx.x.oo'],pg:'repique',
+  b:['1..1..1...1.....','1.....1.1..1....','1..1....8..1..5.'],bw:'sine',bc:.45,bl:1.8,c_:['x..x..x.........','......x...x..x..','x.....x..x......','..x..x....x..x..'],ci:'metais',cl:1.1,ext:[0,2,4],pr:[[0,0,5,6],[0,5,6,0],[0,3,0,4],[0,0,3,6]],li:'metais',ld:.36,air:.2}];
+const SHOW=[0,1,2,7,3,4,5,6]; // ordem na tela; o número do estilo vai no código da música e não pode mudar
 const bpm=st=>{const [a,b]=STY[st.y??0].bpm;return Math.round(a+(b-a)*st.p[0]/100)};
 const barsOf=st=>st.y==null?Math.max(5,Math.round(st.d*34)):Math.max(2,Math.floor((st.d*60-.2)*bpm(st)/240));
 const LEN=[[.25,'15 s'],[.5,'30 s'],[1,'1 min'],[1.5,'1:30'],[2,'2 min'],[3,'3 min'],[5,'5 min']];
@@ -349,6 +356,20 @@ function styleEvents(st,song,step,sec,bar,pr,open){
   let v;
   const hush=S.gap&&auge&&(bar&3)==3&&i>=8; // o vazio antes de a batida voltar
   if(hush)on.splice(0,4,0,0,0,0);
+  if(S.bloco){
+    const call=rise&&last,stop=auge&&(bar-sec.at)%8==7&&sec.len>4;
+    if(call||stop){ // chamada e paradinha: a banda cala e a bateria responde
+      on.splice(0,6,0,0,0,0,0,0);
+      const q=(call?'x..x..x.xxx.xxxx':'x..x..x...x.xxxx')[i];
+      if(q=='x'&&(st.p[3]>0||i%4==0))add(2,'repique',.6+i*.022,{n:i%8<3?-3:5});
+      if(call&&i==0)add(5,'apito',.7,{len:5});
+      if(stop&&(i==4||i==12))add(2,'clap',.8);
+    }else if(!song.kit?.thin){
+      if(on[0]&&(i==4||i==12))add(0,'surdo',i==12?1:.7); // o surdo responde no contratempo do bumbo
+      if(on[2]&&en>.34)add(2,'caixa',('x..x..x...x..x..'[i]=='x'?.42:.13)*(.6+en*.5));
+      if(on[5]&&auge&&en>.6&&bar==sec.at&&i<4&&i%2==0)add(5,'apito',.5,{len:1});
+    }
+  }
   if(on[0]&&!(rise&&last&&i>=8)&&(v=hit(song.kp)))add(0,'kick',v);
   if(on[0]&&auge&&u.push&&i%4==0&&song.kp[i]!='x')add(0,'kick',.6);
   if(on[1]){
@@ -494,7 +515,7 @@ const enc=st=>[st.s.toString(36)+(st.z==null?'':'.'+st.z.toString(36)),st.v.map(
 function dec(t){
   const a=String(t).trim().toLowerCase().split('-');if(a.length<5||a.length>7)return null;
   const n=x=>parseInt(x,36),[lo,hi]=a[0].split('.'),st={s:n(lo),z:hi===undefined?null:n(hi),v:a[1].split('.').map(n),p:a[2].split('.').map(n),m:n(a[3]),d:+a[4],q:a[5]&&a[5]!='n'?[...a[5]].map(Number):null,y:a[6]===undefined?null:+a[6]};
-  const ok=st.s>=0&&st.s<=4294967295&&(st.z===null||st.z>=0&&st.z<=4294967295)&&st.v.length==7&&st.v.every(x=>x>=0)&&st.p.length==5&&st.p.every(x=>x>=0&&x<=100)&&st.m>=0&&st.m<128&&LEN.some(([d])=>d==st.d)&&(st.y===null||STY[st.y]!==undefined)&&(!st.q||st.q.length==10&&st.q.every(x=>x>=0&&x<=7));
+  const ok=st.s>=0&&st.s<=4294967295&&(st.z===null||st.z>=0&&st.z<=4294967295)&&st.v.length==7&&st.v.every(x=>x>=0)&&st.p.length==5&&st.p.every(x=>x>=0&&x<=100)&&st.m>=0&&st.m<128&&LEN.some(([d])=>d==st.d)&&(st.y===null||STY[st.y]!==undefined)&&(!st.q||st.q.length==10&&st.q.every((x,i)=>x>=0&&x<=(st.y==null?7:QUIZ[i].o.length)));
   return ok?st:null;
 }
 
@@ -525,6 +546,8 @@ const SND={
   rim:t=>[`r${t}`,.08,(d,r)=>{for(let i=0;i<d.length;i++){const q=i/r;d[i]=(Math.sin(6.28318*(1500+t*500)*q)+.6*Math.sin(6.28318*830*q))*Math.exp(-q/.012)*Math.min(1,q*4000)*.7}fade(d,100)}],
   tom:()=>['tom',.45,(d,r,R)=>{let ph=0;for(let i=0;i<d.length;i++){const q=i/r;ph+=6.28318*(105+90*Math.exp(-q/.03))/r;d[i]=(Math.sin(ph)*Math.exp(-q/.12)+(R()*2-1)*Math.exp(-q/.006)*.25)*Math.min(1,q*2000)}fade(d,900)}],
   conga:()=>['conga',.3,(d,r,R)=>{let ph=0;for(let i=0;i<d.length;i++){const q=i/r;ph+=6.28318*(215+60*Math.exp(-q/.01))/r;d[i]=(Math.sin(ph)*Math.exp(-q/.07)+(R()*2-1)*Math.exp(-q/.004)*.5)*Math.min(1,q*4000)}fade(d,900)}],
+  repique:()=>['repique',.3,(d,r,R)=>{let ph=0;for(let i=0;i<d.length;i++){const q=i/r;ph+=6.28318*(310+130*Math.exp(-q/.008))/r;d[i]=(Math.sin(ph)*Math.exp(-q/.055)+.35*Math.sin(ph*1.59)*Math.exp(-q/.03)+(R()*2-1)*Math.exp(-q/.005)*.6)*Math.min(1,q*4000)*.8}fade(d,900)}],
+  surdo:()=>['surdo',.6,(d,r,R)=>{let ph=0;for(let i=0;i<d.length;i++){const q=i/r;ph+=6.28318*(68+34*Math.exp(-q/.025))/r;d[i]=(Math.sin(ph)*Math.exp(-q/.16)+(R()*2-1)*Math.exp(-q/.004)*.2)*Math.min(1,q*1500)}fade(d,900)}],
   agogo:()=>['agogo',.5,(d,r)=>{for(let i=0;i<d.length;i++){const q=i/r,w=6.28318*q;d[i]=(Math.sin(w*740)+.6*Math.sin(w*1123)*Math.exp(-q/.08)+.35*Math.sin(w*2010)*Math.exp(-q/.04))*Math.exp(-q/.13)*Math.min(1,q*4000)*.5}fade(d,900)}],
   corda:n=>[`p${n}`,1.7,(d,r,R)=>{const N=Math.round(r/hz(n)),b=new Float32Array(N);let l=0;for(let i=0;i<N;i++)b[i]=l=l*.45+(R()*2-1)*.55;for(let i=0,k=0;i<d.length;i++){const m=(k+1)%N;d[i]=b[k];b[k]=(b[k]+b[m])*.4985;k=m}fade(d,2000)}],
   noise:()=>['n',2,(d,r,R)=>{for(let i=0;i<d.length;i++)d[i]=R()*2-1}],
@@ -580,6 +603,7 @@ class Engine{
       case'ep':fm(1,1.1*br,Math.max(.7,Math.min(2.2,L*1.4)),v*.5);fm(7,.25,.12,v*.12);break;
       case'sino':fm(3.5,1.6*br,1,v*.42);break;
       case'synth':this.voice([['sawtooth',f,-7],['sawtooth',f,7]],t,v*.27,.012,L,.16,3600*br,1500*br,3,B);break;
+      case'metais':{const os=this.voice([['sawtooth',f,-8],['sawtooth',f,8],['square',f]],t,v*.19,.018,Math.min(L,.5),.07,3800*br,1500*br,1.2,B);os.forEach((o,q)=>{const d=[-8,8,0][q];o.detune.setValueAtTime(d-130,t);o.detune.linearRampToValueAtTime(d,t+.045)});break}
       case'flauta':{const os=this.voice([['triangle',f],['sine',f*2]],t,v*.36,.06,Math.max(.12,L),.12,2600,2200,.5,B),l=c.createOscillator(),g=c.createGain();l.frequency.value=5.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(14,t+.35);l.connect(g);os.forEach(o=>g.connect(o.detune));l.start(t);l.stop(t+L+.4);break}
       case'violao':{const r=c.sampleRate,N=Math.round(r/f);this.buf(SND.corda(n),B,t,v*.85,f*(N+.5)/r);break}
       case'coral':this.voice([['sawtooth',f,-10],['sawtooth',f,10],['triangle',f]],t,v*.2,.14,Math.max(.3,L*1.3),.45,1150*br,900*br,1.5,B);break;
@@ -620,6 +644,10 @@ class Engine{
         case'tom':this.buf(SND.tom(),B[2],t,v*1.1,2**((e.n||0)/12));break;
         case'conga':this.buf(SND.conga(),B[2],t,v*1.2,2**((e.n>0?5:-2)/12));break;
         case'agogo':this.buf(SND.agogo(),B[2],t,v*1.1,e.n>0?1.335:1);break;
+        case'repique':this.buf(SND.repique(),B[2],t,v*1.1,2**((e.n>0?4:-3)/12));break;
+        case'surdo':this.buf(SND.surdo(),B[0],t,v*.6);break;
+        case'caixa':this.buf(SND.snare(.8,.035),B[2],t,v);break;
+        case'apito':{const os=this.voice([['square',2350],['sine',2790]],t,v*.09,.01,sd*e.len*.8,.04,6000,6000,.5,B[5]),l=c.createOscillator(),g=c.createGain();l.type='square';l.frequency.value=34;g.gain.value=70;l.connect(g);os.forEach(o=>g.connect(o.detune));l.start(t);l.stop(t+sd*e.len+.1);break}
         case'ch':e.ns.forEach((n,q)=>this.inst(e.i,t+(e.i=='violao'||e.i=='ep'?q*.012:0),n,v*1.5/Math.sqrt(e.ns.length),sd*e.len,B[4],br));break;
         case'ld':this.inst(e.i,t,e.n,v*.9,sd*e.len,B[5],br);break;
         case'tx':this.texture(e.x,t,sd*16);break;
@@ -751,7 +779,7 @@ $('lanes').innerHTML=LANES.map((n,l)=>`<div><button data-l="${l}">${n}</button><
 $('moods').innerHTML=MOODS.map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('');
 $('ctl').innerHTML=KNOBS.map(([n,a,b],i)=>`<label><b>${n}</b><output id="o${i}"></output><input type="range" id="k${i}" min="0" max="100"><small><span>${a}</span><span>${b}</span></small></label>`).join('');
 $('len').innerHTML=LEN.map(([d,n])=>`<button data-d="${d}">${n}</button>`).join('');
-$('styles').innerHTML=STY.map((S,i)=>`<button data-y="${i}">${S.n}</button>`).join('');
+$('styles').innerHTML=SHOW.map(i=>`<button data-y="${i}">${STY[i].n}</button>`).join('');
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const secs=()=>60/bpm(st)/4,total=()=>st.y==null?song.bars*16*secs():st.d*60;
 function paintPlay(){$('play').innerHTML=eng?ICON.stop:ICON.play;$('play').setAttribute('aria-label',eng?'Pausar':'Tocar')}
@@ -807,7 +835,7 @@ const C=n=>n.toLocaleString('pt-BR');
 function ask(){
   const q=QUIZ[qi];$('qn').textContent='Pergunta '+(qi+1)+' de 10';$('qt').textContent=q.t;
   $('qbar').innerHTML=QUIZ.map((_,i)=>`<i class="${i<qi?'done':i==qi?'cur':''}"></i>`).join('');
-  $('qo').innerHTML=q.o.map((o,n)=>`<button data-o="${n+1}" aria-pressed="${st.q[qi]==n+1}"${qi==0?` style="background:${STY[n].c}"`:o[1].c?` style="background:${o[1].c}"`:''}><span aria-hidden="true">${[...o[o.length-1]].map(h=>`<i style="height:${h*11}%"></i>`).join('')}</span>${o[0]}</button>`).join('');
+  $('qo').innerHTML=(qi?q.o.map((_,n)=>n):SHOW).map(n=>[q.o[n],n]).map(([o,n])=>`<button data-o="${n+1}" aria-pressed="${st.q[qi]==n+1}"${qi==0?` style="background:${STY[n].c}"`:o[1].c?` style="background:${o[1].c}"`:''}><span aria-hidden="true">${[...o[o.length-1]].map(h=>`<i style="height:${h*11}%"></i>`).join('')}</span>${o[0]}</button>`).join('');
   $('qback').disabled=!qi;$('qinfo').hidden=!!qi;$('quiz').scrollTop=0;
 }
 function openQuiz(){
