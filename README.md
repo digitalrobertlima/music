@@ -11,10 +11,12 @@ App que compõe música original direto no navegador, sem samples e sem áudio g
 | Para | Faça |
 | --- | --- |
 | Criar pelas perguntas | Responda as 10 perguntas. A música cresce a cada resposta. O botão **10 perguntas** abre de novo. |
-| Receber uma faixa pronta | **Gerar** mantém o estilo e os controles e sorteia outra música. **Tudo aleatório** sorteia também o estilo e os controles. |
+| Receber uma faixa pronta | **Gerar** mantém o estilo e os controles e sorteia outra música. **Tudo aleatório** sorteia também o estilo, os controles e, às vezes, a voz. |
 | Montar parte por parte | **Começar do zero** limpa a tela e indica o próximo toque. |
 | Ligar ou desligar uma parte | Toque no nome dela: bumbo, prato, caixa, baixo, acorde, solo ou clima. No techno, três delas se chamam palma, ácido e sinal. |
 | Trocar só uma parte | Toque nas setas abaixo do nome. |
+| Pôr voz | Escolha uma voz em **Voz e clima etéreo** e dose o volume dela. |
+| Deixar etéreo | Suba o controle **Etéreo**. Funciona com ou sem voz. |
 | Desfazer | **Voltar**, até 50 passos. |
 | Guardar | **Salvar na lista** guarda no aparelho. **Copiar código** serve para abrir a mesma música em outro lugar. |
 | Baixar | **Preparar MP3** e depois **Baixar MP3**. |
@@ -42,6 +44,20 @@ No site aberto pelo Chrome no Android, a música foi feita para continuar com a 
 | Natal | 84 a 136 BPM | guizos, sinos, caixinha de música, coral |
 
 O estilo Natal usa só timbres e clima da época. As melodias vêm do sorteio, e nenhuma canção natalina foi usada como base.
+
+## Voz e clima etéreo
+
+Funcionam em qualquer estilo. As vozes não têm palavras e não imitam nenhuma pessoa: são ondas filtradas pelos formantes, as ressonâncias que diferenciam as vogais.
+
+| Voz | Como soa |
+| --- | --- |
+| Aah e Ooh | sílabas longas, seguindo os acordes |
+| Coral | acorde a várias vozes, que abre de "u" para "a" |
+| Canto distante | solo agudo, com vibrato e notas que deslizam |
+| Sussurro | só ar, no ritmo, de um lado para o outro |
+| Robô | sílabas curtas, sem vibrato |
+
+O **Etéreo** acrescenta uma sala muito longa, notas agudas que crescem devagar, brilhos e um sopro que sobe no fim de cada parte.
 
 ## As 10 perguntas
 
@@ -72,7 +88,8 @@ O **código da música** tem partes separadas por hífen, nesta ordem:
 | 4 | partes ligadas |
 | 5 | duração, em minutos |
 | 6 | as 10 respostas, ou `n` se a música não veio das perguntas |
-| 7 | estilo |
+| 7 | estilo, ou `n` nas músicas da primeira versão |
+| 8 | voz, volume da voz e etéreo, só quando usados |
 
 O mesmo código traz sempre a mesma composição. Códigos das versões anteriores continuam funcionando.
 
@@ -91,7 +108,7 @@ Isto é informação geral, não orientação jurídica.
 
 Tudo está no `index.html`, sem etapa de build e sem dependências para tocar. Ele tem seis partes comentadas:
 
-1. **Composição:** estilos (`STY`), perguntas (`QUIZ`) e as funções `build`, que monta a estrutura, e `events`, que diz o que toca em cada 1/16 de compasso.
+1. **Composição:** estilos (`STY`), perguntas (`QUIZ`) e as funções `build`, que monta a estrutura, e `events`, que diz o que toca em cada 1/16 de compasso. `etherEvents` acrescenta a voz e o etéreo.
 2. **Som:** `Engine` sintetiza bumbo, pratos, tambores, baixo, acordes, solos e ambientes com a Web Audio.
 3. **Estado:** semente, controles, lista salva e exportação. `render` monta a faixa e `toMp3` gera um MP3 estéreo de 256 kbps.
 4. **Tocador:** agenda as notas com antecedência. Com a página escondida, deixa 15 segundos prontos e usa a Media Session para os controles da tela de bloqueio.

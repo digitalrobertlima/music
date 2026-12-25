@@ -2,6 +2,12 @@
 
 Cada versão corresponde a um pull request.
 
+## 8. Voz e clima etéreo (24/12/2026)
+
+- Seis vozes sintéticas sem palavras: Aah, Ooh, Coral, Canto distante, Sussurro e Robô.
+- Controle Etéreo, com sala longa, brilhos e camadas que sobem devagar.
+- O código da música ganha uma oitava parte, só quando a voz ou o etéreo estão ligados.
+
 ## 7. Natal (24/12/2026)
 
 - Nono estilo, com guizos, sinos, caixinha de música e coral.
