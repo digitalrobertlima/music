@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Como funciona o Gerador de músicas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Como usar o Gerador de músicas, o que cada estilo tem, como a música nasce de um número e o que saber antes de usar as faixas em vídeos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#04170e;--deep:#020c07;--field:#0a2b1a;--line:#1c5235;--ink:#dcffe6;--soft:#8fcaa3;--glow:#4dff88}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 "Chakra Petch",system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{max-width:760px;margin:auto;padding:0 18px}
+header{padding-top:28px}
+h1{font-size:clamp(34px,9vw,54px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+h2{font-size:27px;line-height:1.15;margin:56px 0 14px;text-wrap:balance}
+h3{font-size:19px;line-height:1.25;margin:26px 0 4px}
+p{margin:0 0 14px}ul,ol{margin:0 0 14px;padding-left:22px}li{margin-bottom:8px}
+a{color:var(--ink);text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.soft{color:var(--soft)}
+.go{display:inline-block;background:var(--ink);color:#04170e;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:14px;margin:8px 0 18px}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px}nav a{padding:9px 0}
+dl{margin:0}dt{font-weight:700;padding-top:14px;border-top:1px solid var(--line)}dd{margin:0 0 14px;color:var(--soft)}
+.sty{display:grid;gap:10px;padding:0;list-style:none}
+.sty li{margin:0;padding:14px;border-radius:14px;background:var(--c)}
+.sty b{display:block;font-size:19px;line-height:1.2}.sty span{font-size:15px;line-height:1.4;display:block}
+.bars{display:flex;align-items:flex-end;gap:3px;height:44px;margin-bottom:10px}.bars i{flex:1;background:var(--glow);border-radius:2px}
+.big{font-size:clamp(30px,9.5vw,52px);font-weight:700;line-height:1.1;color:var(--glow);font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.big.long{font-size:clamp(20px,6.1vw,40px)}
+code{font:500 15px/1.5 ui-monospace,monospace;background:var(--deep);padding:2px 6px;border-radius:6px}
+footer{margin-top:60px;padding-top:20px;padding-bottom:48px;border-top:1px solid var(--line);color:var(--soft)}
+@media(min-width:620px){.sty{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Como funciona o Gerador de músicas</h1>
+  <p>O app compõe músicas novas no seu navegador, só com código. Ele não usa samples, gravações nem vozes de ninguém.</p>
+  <a class="go" href="./">Abrir o app</a>
+  <nav aria-label="Nesta página"><a href="#usar">Como usar</a><a href="#estilos">Estilos</a><a href="#numeros">Os números</a><a href="#videos">Usar em vídeos</a><a href="#dentro">Por dentro</a><a href="#historico">Histórico</a></nav>
+</header>
+<main>
+<h2 id="usar">Como usar</h2>
+<ol>
+  <li>Responda as 10 perguntas tocando nas opções. A música cresce a cada resposta.</li>
+  <li>Ajuste o que quiser: estilo, intensidade, duração e os cinco controles.</li>
+  <li>Toque em <b>Preparar MP3</b> e depois em <b>Baixar MP3</b>.</li>
+</ol>
+<h3>O que cada botão faz</h3>
+<dl>
+  <dt>Gerar</dt><dd>Sorteia outra música com o mesmo estilo e os mesmos controles.</dd>
+  <dt>Tudo aleatório</dt><dd>Sorteia também o estilo e os controles.</dd>
+  <dt>Começar do zero</dt><dd>Limpa a tela para você montar parte por parte, com indicação do próximo toque.</dd>
+  <dt>Nome da parte</dt><dd>Liga ou desliga bumbo, prato, caixa, baixo, acorde, solo e clima. No techno, três delas se chamam palma, ácido e sinal.</dd>
+  <dt>Setas</dt><dd>Trocam só aquela parte e mantêm o resto.</dd>
+  <dt>Voltar</dt><dd>Desfaz até 50 passos.</dd>
+  <dt>Salvar na lista</dt><dd>Guarda a música neste navegador. Limpar os dados do navegador apaga a lista.</dd>
+  <dt>Copiar código</dt><dd>Copia um texto curto que abre a mesma música em qualquer aparelho.</dd>
+</dl>
+<h3>Os cinco controles</h3>
+<ul>
+  <li><b>Velocidade</b> vai do lento ao rápido, dentro do que cada estilo pede.</li>
+  <li><b>Peso</b> aumenta o grave e a força do bumbo.</li>
+  <li><b>Sombra</b> deixa o som mais escuro e abafado.</li>
+  <li><b>Energia</b> põe mais notas e mais instrumentos ao mesmo tempo.</li>
+  <li><b>Falhas</b> acrescenta ecos, repiques e ruídos de sistema com defeito.</li>
+</ul>
+<h3>Com a tela bloqueada</h3>
+<p>Abra este site no Chrome do Android e aperte tocar. A música foi feita para continuar com a tela bloqueada ou com outro app aberto, com pausar, próxima e anterior na tela de bloqueio. A economia de bateria do aparelho pode interromper o som. O MP3 baixado toca em qualquer tocador.</p>
+
+<h2 id="estilos">Os oito estilos</h2>
+<ul class="sty" id="sty"></ul>
+<h3>A raiz do funk</h3>
+<p>Os três funks foram estudados em fontes sobre o gênero e recriados por síntese, sem copiar nenhuma música.</p>
+<ul>
+  <li><b>Rio:</b> vem do electro e do Miami bass dos bailes, e do tamborzão de 1998. <a href="https://www.scielo.br/j/vb/a/QnVRPGWKdVp4Zs9cKVgPJQP/">SciELO</a>, <a href="https://seer.unirio.br/simpom/article/download/5598/5055/28068">Unirio</a>, <a href="https://www.igroove.com.br/post/como-fazer-beat-de-funk">iGroove</a></li>
+  <li><b>Minas:</b> é mais lento e vazio, com muito eco e silêncios que valem tanto quanto a batida. <a href="https://mixmag.net/feature/the-mix-011-dj-anderson-do-paraiso-interview-funk-mineiro-baile-brazil-belo-horizonte">Mixmag</a>, <a href="https://crackmagazine.net/article/profiles/deeper-and-deeper-funk-mineiro/2">Crack Magazine</a>, <a href="https://www.letras.mus.br/blog/funk-de-bh/">Letras</a></li>
+  <li><b>Carnaval:</b> junta a batida do funk com a bateria do bloco. O repique chama, a banda para na paradinha e volta com tudo. <a href="https://bhaz.com.br/carnaval2018/funk-mellody-e-pancadao-tocados-pela-bateria-de-escola-de-samba/">BHAZ</a>, <a href="https://viradadrums.com/glossary-of-samba-terminology/">Virada Drums</a>, <a href="https://berlin.rhythms-of-resistance.org/old/music/sheets/pdf/sambareggae.pdf">Rhythms of Resistance</a></li>
+</ul>
+
+<h2 id="numeros">Quantas músicas existem</h2>
+<p>A primeira pergunta tem 8 opções e as outras nove têm 7. Isso dá este número de combinações de respostas:</p>
+<p class="big">322.828.856</p>
+<p>Depois das respostas, o app sorteia um número de 64 bits, a semente. Ela decide os detalhes, então duas pessoas com respostas iguais recebem músicas diferentes. As sementes possíveis são:</p>
+<p class="big long">18.446.744.073.709.551.616</p>
+<p>O código da música guarda a semente, as respostas e os controles. O mesmo código traz sempre a mesma composição, e os códigos das versões antigas continuam valendo.</p>
+<h3>As 10 perguntas</h3>
+<ol>
+  <li>Que estilo combina com você hoje?</li><li>Para que é essa música?</li><li>Quanto tempo ela dura?</li><li>O que ela faz sentir?</li><li>Onde essa música acontece?</li><li>Qual é a pressa?</li><li>Quem faz a batida?</li><li>Que instrumento canta?</li><li>Quanta coisa acontece ao mesmo tempo?</li><li>Como ela termina?</li>
+</ol>
+
+<h2 id="videos">Usar as músicas em vídeos e trabalhos</h2>
+<p>Pode usar, inclusive em vídeos monetizados. O projeto não cobra nem reivindica direitos sobre as faixas. Antes de publicar, saiba o seguinte:</p>
+<ul>
+  <li><b>Semelhança.</b> Nenhum gerador garante que uma faixa nunca lembre outra. Ouça antes de publicar.</li>
+  <li><b>Autoria.</b> A <a href="https://www.planalto.gov.br/ccivil_03/LEIS/L9610.htm">lei brasileira</a> trata como autor a pessoa que cria a obra. Quanto disso vale para música feita por computador <a href="https://www.conjur.com.br/2026-mar-22/musica-criada-por-inteligencia-artificial-autoria-e-responsabilidade//?print=1">ainda está em debate</a>. Escolher, montar e editar mostra mais participação sua do que só apertar um botão.</li>
+  <li><b>YouTube.</b> O Content ID exige <a href="https://support.google.com/youtube/answer/2605065">direitos exclusivos</a>. Como outra pessoa pode abrir o mesmo código, não registre as faixas ali sem orientação.</li>
+  <li><b>Provas.</b> Guarde o código e o MP3 de cada música publicada.</li>
+</ul>
+<p class="soft">Isto é informação geral, não orientação jurídica. Para um contrato grande, fale com um advogado.</p>
+
+<h2 id="dentro">Por dentro</h2>
+<p>Cada estilo é um conjunto de regras: velocidade, padrões de bateria, baixo, sequências de acordes e instrumentos. O app divide a música em partes (início, subida, auge, pausa e fim) e decide o que toca em cada 1/16 de compasso.</p>
+<p>Os sons são calculados na hora. Um bumbo, por exemplo, é uma onda grave que cai de tom em poucos centésimos de segundo. Os símbolos que caem na tela são as notas chegando.</p>
+<p>O app não tem conta, anúncio nem rastreamento próprio, e suas músicas não saem do aparelho. O código é aberto, com licença MIT, e a parte técnica está no <a href="https://github.com/digitalrobertlima/music#readme">repositório</a>.</p>
+
+<h2 id="historico">Histórico</h2>
+<dl>
+  <dt>6. Documentação</dt><dd>Esta página, o guia do repositório e o histórico de versões.</dd>
+  <dt>5. Funk de carnaval</dt><dd>Oitavo estilo, com surdo, repique, caixa, metais, chamada e paradinha.</dd>
+  <dt>4. Segundo plano</dt><dd>A música foi preparada para continuar com a tela bloqueada, com controles na tela de bloqueio.</dd>
+  <dt>3. Sete estilos</dt><dd>Funk do Rio, funk de Minas, lo-fi, synthwave, bossa eletrônica e trilha de cinema. Finalidade, duração e sentimento entram nas perguntas.</dd>
+  <dt>2. Dez perguntas</dt><dd>Criação por perguntas, semente de 64 bits e o botão Começar do zero.</dd>
+  <dt>1. Primeira versão</dt><dd>Techno cyber com sete partes, cinco controles, lista salva e MP3.</dd>
+</dl>
+</main>
+<footer><a href="./">Abrir o app</a></footer>
+<script>
+// as barras são o mesmo desenho que cada estilo tem no app
+const E=[['Techno cyber','115 a 155 BPM. Bumbo reto, baixo ácido e clima sombrio.','#0f5c3a','9111911191119111'],['Funk do Rio','124 a 154 BPM. Tamborzão, congas e som de videogame.','#a3281c','9119119119119115'],['Funk de Minas','96 a 130 BPM. Espaço, agogô, cordas, flauta e silêncios.','#4a2a6b','9111115111911111'],['Funk de carnaval','128 a 160 BPM. Surdo, repique, caixa, metais e paradinha.','#a8460f','9119519119519555'],['Lo-fi','66 a 92 BPM. Piano elétrico e balanço preguiçoso.','#7a4a2b','9151361171519121'],['Synthwave','84 a 118 BPM. Sintetizadores e caixa dos anos 80.','#7a2f78','9595959595959595'],['Bossa eletrônica','104 a 140 BPM. Violão, aro de caixa e flauta.','#1f6670','9119511951195119'],['Trilha de cinema','58 a 100 BPM. Cordas longas, tambores graves e coral.','#0b3f6b','1122334466889999']];
+document.getElementById('sty').innerHTML=E.map(([n,t,c,z])=>`<li style="--c:${c}"><div class="bars" aria-hidden="true">${[...z].map(h=>`<i style="height:${h*11}%"></i>`).join('')}</div><b>${n}</b><span>${t}</span></li>`).join('');
+</script>
+</body>
+</html>
