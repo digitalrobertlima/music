@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gerador de músicas</title>
-<meta name="claude:search" content="Gerador de músicas que roda no navegador. A pessoa responde 10 perguntas só tocando nas opções, como estilo, finalidade, duração e sentimento, e ganha uma faixa nova. Tem techno cyber, funk do Rio, funk de Minas, funk de carnaval, lo-fi, synthwave, bossa eletrônica, trilha de cinema e Natal. Também dá para gerar ao acaso, montar parte por parte, mexer nos controles, salvar e baixar em MP3. Visual verde escuro com chuva de símbolos no ritmo. Também: music generator, groovebox.">
+<meta name="claude:search" content="Gerador de músicas que roda no navegador. A pessoa responde 10 perguntas só tocando nas opções, como estilo, finalidade, duração e sentimento, e ganha uma faixa nova. Tem techno cyber, funk do Rio, funk de Minas, funk de carnaval, lo-fi, synthwave, bossa eletrônica, trilha de cinema e Natal. Tem vozes sintéticas sem palavras e clima etéreo. Também dá para gerar ao acaso, montar parte por parte, mexer nos controles, salvar e baixar em MP3. Visual verde escuro com chuva de símbolos no ritmo. Também: music generator, groovebox.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=DotGothic16&display=swap">
 <style>
@@ -59,6 +59,7 @@ input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px
 input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--glow) var(--v),var(--field) var(--v))}
 input[type=range]::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--glow) var(--v),var(--field) var(--v))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-8px;border-radius:50%;background:var(--ink);border:5px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
+input[type=range]:disabled{opacity:.35;cursor:default}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ink);border:5px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
 .len{display:flex;flex-wrap:wrap;gap:8px}.len button{flex:1 1 74px;padding:0 6px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -113,6 +114,9 @@ section{padding-inline:28px}}
 <section>
   <h2>Escolha um estilo</h2>
   <div class="moods" id="styles"></div>
+  <h2 style="margin-top:26px">Voz e clima etéreo</h2>
+  <div class="moods" id="vox"></div>
+  <div class="ctl" id="ectl" style="margin-top:18px"></div>
   <h2 style="margin-top:26px">Escolha uma intensidade</h2>
   <div class="moods" id="moods"></div>
   <h2 style="margin-top:26px">Ou ajuste do seu jeito</h2>
@@ -469,8 +473,36 @@ function note(st,song,deg,oct){
   const sc=song.sc||SCALES[song.scale??Math.min(4,Math.floor(st.p[2]/20.01))];
   return song.root+oct+sc[((deg%7)+7)%7]+12*Math.floor(deg/7);
 }
+/* Voz e etéreo, por cima de qualquer estilo. st.e = [voz, volume da voz, etéreo] ou null.
+   As vozes não têm palavras: são ondas passando pelos formantes, as ressonâncias que fazem um "a" soar como "a". */
+const VOX=[['Sem voz'],['Aah'],['Ooh'],['Coral'],['Canto distante'],['Sussurro'],['Robô']];
+function etherEvents(st,song,step0,out){
+  const [t,vol,et]=st.e,step=wrap(song,step0),bar=step>>4,i=step&15,sec=sectOf(song,bar),last=bar==sec.at+sec.len-1;
+  const c=st.y?song.prog[bar&3]:song.air.move[(bar>>2)&3],add=(k,v,o)=>out.push({l:7,k,v,...o});
+  const fit=(d,lo)=>{let n=note(st,song,c+d,36);while(n>=lo+12)n-=12;while(n<lo)n+=12;return n};
+  const R=draw64(st,360,bar&7);const w=Array.from({length:12},R); // frase de 8 compassos
+  const g=[.65,.75,.85,1,.85,1,.75][sec.k];
+  if(t&&vol){
+    if(t<3){
+      const a=w[0]<.35?4:0,two=w[1]<.45; // uma ou duas sílabas longas por compasso
+      if(i==a)add('voz',g,{ns:[fit([0,2,4][Math.floor(w[2]*3)],60)],len:two?7.5-a/2:15-a,a:t==1?'a':'u',b:t==1?'a':'o',ens:1});
+      if(two&&i==a/2+8)add('voz',g*.9,{ns:[fit([4,2,0,1][Math.floor(w[3]*4)],60)],len:7.5-a/2,a:t==1?'a':'u',b:t==1?'o':'u',ens:1});
+    }else if(t==3){if(i==0)add('voz',g*.9,{ns:[...new Set([fit(0,50),fit(4,55),fit(2,60),fit(0,64)])],len:15.5,a:'u',b:'a',ens:1})}
+    else if(t==4){if(i==0&&bar%2==0||i==8&&w[4]<.5)add('voz',g,{ns:[fit([0,4,2,6][Math.floor(w[5]*4)],67)],from:w[6]<.5?-2:3,len:i?8:bar%2?14:w[7]<.5?22:15,a:'o',b:'a',solo:1})}
+    else if(t==5){const m=['x..x..x.........','x.....x...x.....','..x..x....x..x..','x...x.....x.x...'][Math.floor(w[8]*4)];
+      if(m[i]=='x')add('suss',g*(.7+w[9]*.3),{a:'aeiou'[Math.floor(w[(i+3)%12]*5)],len:2.4,pan:i%6<3?-.55:.55})}
+    else{const m=['x.x.x..x..x.x...','x..x..x.x.......','x.x...x.x.x...x.'][Math.floor(w[8]*3)];
+      if(m[i]=='x'){const q=w[i%12];add('voz',g*.8,{ns:[fit([0,0,4,2][Math.floor(q*4)],48),fit(0,60)],len:1.5,a:'aeiou'[Math.floor(w[(i+5)%12]*5)],b:'aeiou'[Math.floor(w[(i+7)%12]*5)],robo:1})}}
+  }
+  if(et){
+    if(i==0&&bar%2==0)add('halo',et/100,{ns:[fit(0,72),fit(4,72),fit(2,84)],len:Math.min(32,(sec.at+sec.len-bar)*16)});
+    if(last&&i==0&&sec.len>1)add('sopro',et/100,{});
+    if(i%2==0&&R()+mix(st.s,step,9)/4294967296>2-et/100*.45)add('brilho',et/100,{n:fit([0,2,4,7][mix(st.s,step,8)%4],84),pan:mix(st.s,step,7)%100/62-.8});
+  }
+}
 // o que toca em um passo (1/16 de compasso)
-function events(st,song,step0){
+function events(st,song,step){const out=beatEvents(st,song,step);if(st.e)etherEvents(st,song,step,out);return out}
+function beatEvents(st,song,step0){
   const step=wrap(song,step0),bar=step>>4,i=step&15,beat=i%4,sec=sectOf(song,bar),on=MASK[sec.k],pr=(bar-sec.at+i/16)/sec.len;
   const open=OPEN[sec.k][0]+(OPEN[sec.k][1]-OPEN[sec.k][0])*pr,en=st.p[3]/100,gl=st.p[4]/100,last=bar==sec.at+sec.len-1,out=[];
   const rise=sec.n=='Sobe',drop=sec.n=='Auge',v4=bar%4==3;
@@ -522,11 +554,11 @@ function events(st,song,step0){
 const N1=['Sinal','Código','Vetor','Pulso','Núcleo','Espectro','Sistema','Circuito','Enxame','Portal','Protocolo','Eco'],
       N2=['Fantasma','Oculto','Binário','Noturno','Clandestino','Infinito','Paralelo','Zero','Hostil','Subterrâneo','Criptado','Sintético'];
 const nameOf=st=>{const h=mix(st.s,st.z||0);return N1[mix(st.z==null?st.s:h,1)%12]+' '+N2[mix(st.z==null?st.s:h,2)%12]};
-const enc=st=>[st.s.toString(36)+(st.z==null?'':'.'+st.z.toString(36)),st.v.map(n=>n.toString(36)).join('.'),st.p.map(n=>n.toString(36)).join('.'),st.m.toString(36),st.d,...(st.y!=null?[st.q?st.q.join(''):'n',st.y]:st.q?[st.q.join('')]:[])].join('-');
+const enc=st=>[st.s.toString(36)+(st.z==null?'':'.'+st.z.toString(36)),st.v.map(n=>n.toString(36)).join('.'),st.p.map(n=>n.toString(36)).join('.'),st.m.toString(36),st.d,...(st.y!=null?[st.q?st.q.join(''):'n',st.y]:st.q?[st.q.join('')]:[]),...(st.e?[...(st.y!=null?[]:st.q?['n']:['n','n']),st.e.join('.')]:[])].join('-');
 function dec(t){
-  const a=String(t).trim().toLowerCase().split('-');if(a.length<5||a.length>7)return null;
-  const n=x=>parseInt(x,36),[lo,hi]=a[0].split('.'),st={s:n(lo),z:hi===undefined?null:n(hi),v:a[1].split('.').map(n),p:a[2].split('.').map(n),m:n(a[3]),d:+a[4],q:a[5]&&a[5]!='n'?[...a[5]].map(Number):null,y:a[6]===undefined?null:+a[6]};
-  const ok=st.s>=0&&st.s<=4294967295&&(st.z===null||st.z>=0&&st.z<=4294967295)&&st.v.length==7&&st.v.every(x=>x>=0)&&st.p.length==5&&st.p.every(x=>x>=0&&x<=100)&&st.m>=0&&st.m<128&&LEN.some(([d])=>d==st.d)&&(st.y===null||STY[st.y]!==undefined)&&(!st.q||st.q.length==10&&st.q.every((x,i)=>x>=0&&x<=(st.y==null?7:QUIZ[i].o.length)));
+  const a=String(t).trim().toLowerCase().split('-');if(a.length<5||a.length>8)return null;
+  const n=x=>parseInt(x,36),[lo,hi]=a[0].split('.'),st={s:n(lo),z:hi===undefined?null:n(hi),v:a[1].split('.').map(n),p:a[2].split('.').map(n),m:n(a[3]),d:+a[4],q:a[5]&&a[5]!='n'?[...a[5]].map(Number):null,y:a[6]===undefined||a[6]=='n'?null:+a[6],e:a[7]?a[7].split('.').map(Number):null};
+  const ok=(!st.e||st.e.length==3&&VOX[st.e[0]]!==undefined&&st.e.slice(1).every(x=>x>=0&&x<=100))&&st.s>=0&&st.s<=4294967295&&(st.z===null||st.z>=0&&st.z<=4294967295)&&st.v.length==7&&st.v.every(x=>x>=0)&&st.p.length==5&&st.p.every(x=>x>=0&&x<=100)&&st.m>=0&&st.m<128&&LEN.some(([d])=>d==st.d)&&(st.y===null||STY[st.y]!==undefined)&&(!st.q||st.q.length==10&&st.q.every((x,i)=>x>=0&&x<=(st.y==null?7:QUIZ[i].o.length)));
   return ok?st:null;
 }
 
@@ -566,6 +598,8 @@ const SND={
   noise:()=>['n',2,(d,r,R)=>{for(let i=0;i<d.length;i++)d[i]=R()*2-1}],
 };
 const shaper=k=>{const c=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}return c};
+// frequências e forças dos quatro primeiros formantes de cada vogal
+const FORM_V={a:[[800,1150,2900,3900],[1,.63,.2,.1]],e:[[430,1700,2700,3500],[1,.35,.25,.12]],i:[[330,1900,2850,3700],[1,.25,.25,.12]],o:[[450,800,2830,3800],[1,.45,.1,.06]],u:[[360,720,2700,3700],[.75,.26,.06,.04]]};
 class Engine{
   constructor(ctx,st,song){
     this.c=ctx;this.st=st;this.song=song;const G=v=>{const g=ctx.createGain();g.gain.value=v;return g};
@@ -585,7 +619,16 @@ class Engine{
     const s=(l,to,v)=>{const g=G(v);this.bus[l].connect(g).connect(to);return g};
     s(1,this.rev,.05);s(2,this.rev,.22);s(4,this.rev,.1);s(5,this.rev,.4);s(6,this.rev,.35);
     this.sends=[s(4,this.dl,.2),s(5,this.dl,.4),s(2,this.dl,.1),s(6,this.dl,.15)];
+    this.vox=G(0);this.vox.connect(this.duck);const vr=G(.45);this.vox.connect(vr).connect(this.rev);
     this.apply(true);
+  }
+  // a sala enorme do etéreo só existe quando alguém pede
+  ether(){
+    const c=this.c,G=v=>{const g=c.createGain();g.gain.value=v;return g};
+    this.eth=G(1);const pre=c.createDelay(.2),cv=c.createConvolver(),hp=c.createBiquadFilter();pre.delayTime.value=.045;hp.type='highpass';hp.frequency.value=260;
+    cv.buffer=wave(c.sampleRate,'eter',4.2,(d,r,R)=>{let y=0;for(let i=0;i<d.length;i++){const t=i/r;y+=(.6-.1*Math.min(4,t))*((R()*2-1)-y);d[i]=y*Math.exp(-t/1.35)*Math.min(1,t*9)}fade(d,12000)},2);
+    this.eth.connect(pre).connect(cv).connect(hp).connect(this.duck);
+    this.ethS=[[this.bus[2],.12],[this.bus[4],.7],[this.bus[5],.8],[this.bus[6],.6],[this.vox,1]].map(([b,v])=>{const g=G(0);b.connect(g).connect(this.eth);return[g,v]});
   }
   get sd(){return 60/bpm(this.st)/4}
   apply(now){
@@ -594,6 +637,9 @@ class Engine{
     const lv=[.27+w*.1,.5-dk*.12,.52,.24+w*.14,.29,.56,.46];
     this.bus.forEach((b,l)=>set(b.gain,st.m>>l&1?lv[l]*(this.song.mixg?.[l]??1):0));
     set(this.dl.delayTime,this.sd*3);const ec=this.song.glitch?.echo||0;set(this.fb.gain,Math.min(.78,.3+gl*.35+ec));
+    const e=st.e||[0,0,0];set(this.vox.gain,e[1]/100*1.25);
+    if(e[2]&&!this.eth)this.ether();
+    this.ethS?.forEach(([g,v])=>set(g.gain,v*e[2]/100*1.6));
     this.sends.forEach((g,i)=>set(g.gain,[.14,.3,.05,.1][i]+gl*.25+ec));
   }
   buf([key,sec,fn],bus,t,v,rate=1){
@@ -624,6 +670,25 @@ class Engine{
       case'cordas':this.voice([['sawtooth',f,-9],['sawtooth',f,9]],t,v*.2,.09,L,.5,1900*br,1100*br,.8,B);break;
     }
   }
+  // voz: serras (as cordas vocais) e um pouco de ar, moldadas por quatro formantes que deslizam de uma vogal à outra
+  sing(e,t,L){
+    const c=this.c,A=FORM_V[e.a],Z=FORM_V[e.b],end=t+L,at=e.robo?.012:Math.min(e.solo?.35:.22,L*.35),rl=e.robo?.04:e.solo?.9:.5,src=c.createGain(),env=c.createGain(),V=e.v*(e.robo?.5:e.solo?.62:.6)/Math.sqrt(e.ns.length);
+    env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(V,t+at);env.gain.setValueAtTime(V,Math.max(t+at,end-.02));env.gain.linearRampToValueAtTime(0,end+rl);env.connect(this.vox);
+    A[0].forEach((f,q)=>{const b=c.createBiquadFilter(),g=c.createGain();b.type='bandpass';b.Q.value=[5,7,11,13][q];b.frequency.setValueAtTime(f,t);b.frequency.linearRampToValueAtTime(Z[0][q],t+L*.6);
+      g.gain.setValueAtTime(A[1][q],t);g.gain.linearRampToValueAtTime(Z[1][q],t+L*.6);src.connect(b).connect(g).connect(env)});
+    let vib=null;if(!e.robo){vib=c.createGain();const l=c.createOscillator();l.frequency.value=e.solo?5.4:4.7;vib.gain.setValueAtTime(0,t);vib.gain.linearRampToValueAtTime(e.solo?26:11,t+Math.min(1,L*.7));l.connect(vib);l.start(t);l.stop(end+rl+.02)}
+    for(const n of e.ns)for(const d of e.solo?[0]:e.robo?[-4,4]:[-11,9]){const o=c.createOscillator();o.type='sawtooth';o.detune.value=d;const f=hz(n);
+      if(e.from){o.frequency.setValueAtTime(f*2**(e.from/12),t);o.frequency.exponentialRampToValueAtTime(f,t+Math.min(.45,L*.4))}else o.frequency.setValueAtTime(f,t);
+      vib?.connect(o.detune);o.connect(src);o.start(t);o.stop(end+rl+.02)}
+    if(!e.robo){const s=c.createBufferSource(),g=c.createGain();s.buffer=wave(c.sampleRate,...SND.noise());s.loop=true;g.gain.value=.12;s.connect(g).connect(src);s.start(t,(t*.61)%1.5);s.stop(end+rl+.02)}
+  }
+  // sussurro: só ar, com um "s" curto antes da vogal
+  whisper(e,t,L){
+    const c=this.c,s=c.createBufferSource(),p=c.createStereoPanner(),part=(type,f,q,v,a,b,rel)=>{const h=c.createBiquadFilter(),g=c.createGain();h.type=type;h.frequency.value=f;h.Q.value=q;g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(v,t+a+.03);g.gain.setValueAtTime(v,t+Math.max(a+.03,b));g.gain.linearRampToValueAtTime(0,t+Math.max(a+.03,b)+rel);s.connect(h).connect(g).connect(p)};
+    s.buffer=wave(c.sampleRate,...SND.noise());s.loop=true;p.pan.value=e.pan;p.connect(this.vox);
+    part('highpass',5200,.7,e.v*.16,0,.05,.05);FORM_V[e.a][0].forEach((f,q)=>part('bandpass',f*1.12,6,e.v*[1.1,1,.8,.5][q],.05,L,.16));
+    s.start(t,(t*.83)%1.5);s.stop(t+Math.max(.08,L)+.2);
+  }
   texture(x,t,L,first){
     const c=this.c,B=this.bus[6],n=(type,f,v,am)=>{const s=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();s.buffer=wave(c.sampleRate,...SND.noise());s.loop=true;q.type=type;q.frequency.value=f;q.Q.value=.6;
         g.gain.setValueAtTime(0,t);if(am){g.gain.linearRampToValueAtTime(v,t+L*.5);g.gain.linearRampToValueAtTime(0,t+L)}else{g.gain.linearRampToValueAtTime(v,t+.08);g.gain.setValueAtTime(v,t+L);g.gain.linearRampToValueAtTime(0,t+L+.08)}
@@ -643,7 +708,7 @@ class Engine{
     const {st,song,c}=this,w=st.p[1]/100,dk=st.p[2]/100,sd=this.sd,B=this.bus,br=(1.35-dk*.85)*(song.cut||1);
     if(step%2)t+=song.hat.swing*sd*.6;
     for(const e of events(st,song,step)){
-      if(!(st.m>>e.l&1))continue;
+      if(e.l>6?!st.m:!(st.m>>e.l&1))continue;
       const v=e.v,f=e.n?hz(e.n):0;
       switch(e.k){
         case'kick':{this.buf(SND.kick(song.kick,Math.round(w*10)/10),B[0],t,v);
@@ -658,6 +723,12 @@ class Engine{
         case'conga':this.buf(SND.conga(),B[2],t,v*1.2,2**((e.n>0?5:-2)/12));break;
         case'agogo':this.buf(SND.agogo(),B[2],t,v*1.1,e.n>0?1.335:1);break;
         case'repique':this.buf(SND.repique(),B[2],t,v*1.1,2**((e.n>0?4:-3)/12));break;
+        case'voz':this.sing(e,t,sd*e.len);break;
+        case'suss':this.whisper(e,t,Math.min(.3,sd*e.len));break;
+        case'halo':{const L=sd*e.len;e.ns.forEach((n,q)=>this.voice([['sine',hz(n),-5],['sine',hz(n),5]],t+q*sd*2,v*.13,L*.45,L*.5,L*.4,9000,9000,.5,this.eth,q*.7-.7));break}
+        case'brilho':this.voice([['sine',f]],t,v*.2,.004,.01,.35,14000,12000,.5,this.eth,Math.max(-.9,Math.min(.9,e.pan)));break;
+        case'sopro':{const L=sd*16,z=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();z.buffer=wave(c.sampleRate,...SND.noise());z.loop=true;b.type='bandpass';b.Q.value=.8;b.frequency.setValueAtTime(700,t);b.frequency.exponentialRampToValueAtTime(5200,t+L);
+          g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*.16,t+L*.97);g.gain.linearRampToValueAtTime(0,t+L);z.connect(b).connect(g).connect(this.eth);z.start(t);z.stop(t+L+.02);break}
         case'guizo':this.buf(SND.guizo(),B[1],t,v*1.1);break;
         case'caixinha':this.inst('sino',t,e.n,v*.5,sd*2,B[4],br);break;
         case'sinao':for(const [m,a,d] of[[1,.3,3],[2.01,.16,2.2],[2.4,.12,1.8],[3.01,.07,1.2],[4.2,.05,.8]]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(B[6]);o.start(t);o.stop(t+d+.02)}break;
@@ -762,9 +833,9 @@ function resync(){
   const i=marks.findIndex(m=>m.t>ctx.currentTime+.06);if(i<0)return;
   const m=marks[i];marks.length=i;eng.kill();eng=new Engine(ctx,st,song);next=wrap(song,m.s);nextT=m.t;tick();
 }
-function tick(){
+function tick(min=0){
   if(!eng)return;
-  const ahead=document.hidden?AHEAD:.22;
+  const ahead=Math.max(document.hidden?AHEAD:.22,min);
   if(nextT<ctx.currentTime)nextT=ctx.currentTime+.03;
   while(nextT<ctx.currentTime+ahead){
     if(asking&&sectOf(song,next>>4).n!='Auge')next=dropAt(); // durante as perguntas, repete a parte forte
@@ -796,15 +867,19 @@ $('moods').innerHTML=MOODS.map(([n],i)=>`<button data-i="${i}">${n}</button>`).j
 $('ctl').innerHTML=KNOBS.map(([n,a,b],i)=>`<label><b>${n}</b><output id="o${i}"></output><input type="range" id="k${i}" min="0" max="100"><small><span>${a}</span><span>${b}</span></small></label>`).join('');
 $('len').innerHTML=LEN.map(([d,n])=>`<button data-d="${d}">${n}</button>`).join('');
 $('styles').innerHTML=SHOW.map(i=>`<button data-y="${i}">${STY[i].n}</button>`).join('');
+$('vox').innerHTML=VOX.map(([n],i)=>`<button data-x="${i}">${n}</button>`).join('');
+$('ectl').innerHTML=[['Volume da voz','lá no fundo','bem na frente'],['Etéreo','seco','nas nuvens']].map(([n,a,b],i)=>`<label><b>${n}</b><output id="eo${i}"></output><input type="range" id="e${i}" min="0" max="100"><small><span>${a}</span><span>${b}</span></small></label>`).join('');
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const secs=()=>60/bpm(st)/4,total=()=>st.y==null?song.bars*16*secs():st.d*60;
 function paintPlay(){$('play').innerHTML=eng?ICON.stop:ICON.play;$('play').setAttribute('aria-label',eng?'Pausar':'Tocar')}
 function paint(){
-  $('name').textContent=st.m?nameOf(st):'Tela limpa';$('info').textContent=STY[st.y??0].n+', '+bpm(st)+' BPM, '+mmss(total());
+  $('name').textContent=st.m?nameOf(st):'Tela limpa';$('info').textContent=STY[st.y??0].n+', '+bpm(st)+' BPM, '+mmss(total())+(st.e?.[0]?', '+VOX[st.e[0]][0]:'');
   document.querySelectorAll('[data-l]').forEach(b=>{const n=(st.y?LANES2:LANES)[b.dataset.l];b.textContent=n;b.nextElementSibling.setAttribute('aria-label','Trocar '+n)});
   document.querySelectorAll('[data-y]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y==(st.y??0)));
   document.querySelectorAll('[data-l]').forEach(b=>{const on=st.m>>b.dataset.l&1;b.className=on?'on':'off';b.setAttribute('aria-pressed',!!on)});
   KNOBS.forEach((k,i)=>{const e=$('k'+i);e.value=st.p[i];e.style.setProperty('--v',st.p[i]+'%');$('o'+i).textContent=k[3]?k[3](st.p[i]):st.p[i]});
+  const ev=st.e||[0,0,0];document.querySelectorAll('[data-x]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x==ev[0]));
+  [0,1].forEach(i=>{const e=$('e'+i),v=ev[i+1];e.value=v;e.style.setProperty('--v',v+'%');$('eo'+i).textContent=v});$('e0').disabled=!ev[0];
   document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',MOODS[b.dataset.i][1].every((x,i)=>x==st.p[i])));
   document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==st.d));
   $('undo').disabled=!undo.length;paintGuide();
@@ -830,8 +905,8 @@ function refresh(){const d=song.bars;song=build(st);if(eng){eng.st=st;eng.song=s
 function fresh(f){remember();f();song=build(st);paint();start(dropAt())}
 const roll=()=>{st.y??=0;Object.assign(st,newSeed());st.q=null;st.v=st.v.map(()=>0);if(!st.m||guided)st.m=127;guided=false};
 $('gen').onclick=()=>{fresh(roll);say('')};
-$('rnd').onclick=()=>fresh(()=>{roll();const r=()=>Math.floor(Math.random()*101);st.p=[10+Math.floor(Math.random()*86),25+Math.floor(r()*.75),r(),20+Math.floor(r()*.8),r()];st.y=Math.floor(Math.random()*STY.length);if(st.y)st.p[4]=Math.floor(st.p[4]*.4);st.m=127});
-$('zero').onclick=()=>{if(eng)stop();remember();st.y??=0;st.q=null;Object.assign(st,newSeed());st.v=st.v.map(()=>0);st.p=[50,50,50,50,20];st.m=0;guided=true;song=build(st);pos=dropAt();paint();say('')};
+$('rnd').onclick=()=>fresh(()=>{roll();const r=()=>Math.floor(Math.random()*101);st.p=[10+Math.floor(Math.random()*86),25+Math.floor(r()*.75),r(),20+Math.floor(r()*.8),r()];st.y=Math.floor(Math.random()*STY.length);if(st.y)st.p[4]=Math.floor(st.p[4]*.4);st.m=127;st.e=Math.random()<.5?null:[Math.floor(Math.random()*VOX.length),45+Math.floor(r()*.4),20+Math.floor(r()*.7)]});
+$('zero').onclick=()=>{if(eng)stop();remember();st.y??=0;st.q=null;Object.assign(st,newSeed());st.v=st.v.map(()=>0);st.p=[50,50,50,50,20];st.m=0;st.e=null;guided=true;song=build(st);pos=dropAt();paint();say('')};
 $('play').onclick=()=>eng?stop():start(pos);
 $('undo').onclick=()=>{if(!undo.length)return;const old=st.s;$('hint').textContent=HINT;st=undo.pop();if(st.s!=old&&eng){song=build(st);paint();start(dropAt())}else refresh()};
 $('lanes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const empty=!st.m;
@@ -842,7 +917,11 @@ $('len').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.d!=st.d)
 $('time').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.s*16)};
 let held=false;
 $('ctl').oninput=e=>{const i=+e.target.id.slice(1);if(!held){remember();held=true}st.p[i]=+e.target.value;refresh()};
-$('ctl').onchange=()=>held=false;
+$('ctl').onchange=$('ectl').onchange=()=>held=false;
+// montar a sala do etéreo leva uma fração de segundo no celular: adianta a música antes para não haver falha
+const setE=(i,v)=>{if(eng&&!eng.eth)tick(1.2);const e=[...(st.e||[0,0,0])];e[i]=v;st.e=e[0]||e[2]?e:null};
+$('vox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.x;change(()=>{const first=!st.e;setE(0,n);if(n&&st.e){if(!st.e[1])st.e[1]=65;if(first)st.e[2]=45}});if(n&&st.m&&!eng)start(dropAt())};
+$('ectl').oninput=e=>{if(!held){remember();held=true}setE(+e.target.id.slice(1)+1,+e.target.value);refresh()};
 addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();$('play').click()}});
 
 // as 10 perguntas, uma por tela; a música cresce a cada resposta
@@ -878,7 +957,7 @@ $('again').onclick=openQuiz;$('qcount').textContent=C(COMBOS);
 // guardar
 function paintSaved(){
   $('saved').replaceChildren(...store.list.map(c=>{const s=dec(c),li=document.createElement('li'),o=document.createElement('button'),x=document.createElement('button'),m=document.createElement('small');
-    o.className='open';o.textContent=nameOf(s);m.textContent=STY[s.y??0].n+', '+bpm(s)+' BPM, '+LEN.find(([d])=>d==s.d)[1];o.append(m);o.onclick=()=>fresh(()=>{st=dec(c);guided=false});
+    o.className='open';o.textContent=nameOf(s);m.textContent=STY[s.y??0].n+', '+bpm(s)+' BPM, '+LEN.find(([d])=>d==s.d)[1]+(s.e?.[0]?', '+VOX[s.e[0]][0]:'');o.append(m);o.onclick=()=>fresh(()=>{st=dec(c);guided=false});
     x.className='del';x.textContent='Apagar';x.setAttribute('aria-label','Apagar '+nameOf(s));x.onclick=()=>{const old=[...store.list];store.list=old.filter(y=>y!=c);persist();paintSaved();
       say(nameOf(s)+' saiu da lista. ');const u=document.createElement('button');u.textContent='Desfazer';u.style.textDecoration='underline';u.onclick=()=>{store.list=old;persist();paintSaved();say('')};$('msg').append(u)};
     li.append(o,x);return li}));
@@ -928,10 +1007,10 @@ function draw(ts){
   for(let c=0;c<cols;c++){const h=mix(7,c),sp=3+h%7,head=(bgT*sp+h%97)%(rows+18),x=(c+.5)*W/cols;
     for(let k=0;k<14;k++){const y=Math.floor(head)-k;if(y>=0&&y<rows)glyph(mix(c,y,Math.floor(bgT*.7+k*.1)),k<2?4:0,x,(y+.5)*cell)}}
   const s0=Math.floor(p);
-  if(s0!=lastStep){lastStep=s0;if(eng)for(const e of evAt(s0))if(st.m>>e.l&1)flash[e.l]=1}
+  if(s0!=lastStep){lastStep=s0;if(eng)for(const e of evAt(s0)){const l=Math.min(e.l,6);if(e.l>6?st.m:st.m>>l&1)flash[l]=1}}
   g.strokeStyle='#1c5235';g.lineWidth=1;g.beginPath();g.moveTo(0,hit+.5);g.lineTo(W,hit+.5);g.stroke();
   for(let k=Math.ceil(H/sh)+3;k>=0;k--){const s=s0+k,y=hit-(s-p)*sh;
-    for(const e of evAt(s)){const live=st.m>>e.l&1,cx=(e.l+.5)*lw,x=cx+(e.l>2&&e.l<6&&e.n?((e.n*7)%5-2)*lw*.13:e.k=='blip'?(e.n-.5)*lw*.6:e.k=='metal'?lw*.2:0);
+    for(const e of evAt(s)){const live=e.l>6?st.m:st.m>>e.l&1,cx=(Math.min(e.l,6)+(e.l>6?.72:.5))*lw,x=cx+(e.l>2&&e.l<6&&e.n?((e.n*7)%5-2)*lw*.13:e.k=='blip'?(e.n-.5)*lw*.6:e.k=='metal'?lw*.2:0);
       const big=e.k=='kick'||e.k=='boom',tail=big?4:e.k=='air'?6:3;
       const jig=gl>.5&&mix(s,Math.floor(ts/90))%19==0?(mix(s,e.l)%9-4):0;
       for(let q=tail;q>0;q--)glyph(mix(s,e.l,q+Math.floor(ts/160)),live?1:0,x,y-q*cell*.85);
