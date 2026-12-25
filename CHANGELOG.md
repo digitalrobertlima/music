@@ -2,16 +2,21 @@
 
 Cada versão corresponde a um pull request.
 
-## 6. Documentação
+## 7. Natal (24/12/2026)
+
+- Nono estilo, com guizos, sinos, caixinha de música e coral.
+- As combinações de respostas passam para 363.182.463.
+
+## 6. Documentação (24/12/2026)
 
 - README completo, este histórico e a página [Como funciona](https://digitalrobertlima.github.io/music/sobre.html), com link no app.
 
-## 5. Funk de carnaval
+## 5. Funk de carnaval (24/12/2026)
 
 - Oitavo estilo, com surdo, repique, caixa, metais, apito, chamada e paradinha.
 - As combinações de respostas passam de 282.475.249 para 322.828.856.
 
-## 4. Música em segundo plano
+## 4. Música em segundo plano (24/12/2026)
 
 - A música foi preparada para continuar com a tela bloqueada ou com outro app aberto, no Chrome do Android.
 - Controles na tela de bloqueio: pausar, próxima e anterior.
