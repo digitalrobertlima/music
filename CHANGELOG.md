@@ -1,0 +1,32 @@
+# Histórico de versões
+
+Cada versão corresponde a um pull request.
+
+## 6. Documentação
+
+- README completo, este histórico e a página [Como funciona](https://digitalrobertlima.github.io/music/sobre.html), com link no app.
+
+## 5. Funk de carnaval
+
+- Oitavo estilo, com surdo, repique, caixa, metais, apito, chamada e paradinha.
+- As combinações de respostas passam de 282.475.249 para 322.828.856.
+
+## 4. Música em segundo plano
+
+- A música foi preparada para continuar com a tela bloqueada ou com outro app aberto, no Chrome do Android.
+- Controles na tela de bloqueio: pausar, próxima e anterior.
+
+## 3. Sete estilos (24/12/2026)
+
+- O app passa a se chamar Gerador de músicas.
+- Entram funk do Rio, funk de Minas, lo-fi, synthwave, bossa eletrônica e trilha de cinema.
+- Perguntas novas sobre finalidade, duração e sentimento. O MP3 sai com a duração exata.
+
+## 2. Dez perguntas (24/12/2026)
+
+- Criação a partir de 10 perguntas, com semente de 64 bits.
+- Botão Começar do zero.
+
+## 1. Primeira versão (24/12/2026)
+
+- Gerador de techno cyber com sete partes, cinco controles, lista salva, código da música e MP3.
