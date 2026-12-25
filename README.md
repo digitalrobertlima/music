@@ -42,8 +42,19 @@ No site aberto pelo Chrome no Android, a música foi feita para continuar com a 
 | Bossa eletrônica | 104 a 140 BPM | violão, aro de caixa, flauta |
 | Trilha de cinema | 58 a 100 BPM | cordas longas, tambores graves, coral |
 | Natal | 84 a 136 BPM | guizos, sinos, caixinha de música, coral |
+| Ethereal Cyber Funk | 100 a 142 BPM | coro gigante, notas beliscadas, linha ácida, batida de funk |
 
 O estilo Natal usa só timbres e clima da época. As melodias vêm do sorteio, e nenhuma canção natalina foi usada como base.
+
+### Ethereal Cyber Funk
+
+É o estilo criado para este app. Ele junta três mundos:
+
+- **Etéreo:** um coro gigante sem palavras. Uma voz sintética é empilhada 200 vezes em cada acorde, com pequenas diferenças de afinação, vibrato e entrada, dentro de uma sala de catedral. A melodia tem 8 compassos, em pergunta e resposta, para dar vontade de cantarolar.
+- **Cyber:** a linha ácida do techno entra nas subidas e na segunda metade de cada auge, com gotas digitais agudas.
+- **Funk:** bumbo, congas e grave na batida quebrada 3+3+2, que o coro também canta em sílabas curtas.
+
+As notas beliscadas giram em grupos de 3, como uma valsa, sobre a batida em 4. As duas contagens se desencontram e se reencontram a cada 3 compassos. As notas beliscadas e a melodia também atrasam alguns milésimos, como quem respira.
 
 ## Voz e clima etéreo
 
@@ -72,7 +83,7 @@ O **Etéreo** acrescenta uma sala muito longa, notas agudas que crescem devagar,
 9. Quanta coisa acontece ao mesmo tempo?
 10. Como ela termina?
 
-A primeira tem 9 opções e as outras têm 7: 9 × 7^9 = **363.182.463** combinações de respostas.
+A primeira tem 10 opções e as outras têm 7: 10 × 7^9 = **403.536.070** combinações de respostas.
 
 ## Semente e código da música
 
@@ -119,7 +130,7 @@ Para testar no computador, baixe o repositório e abra o `index.html` no navegad
 
 ### Regras para mudar o código
 
-- Uma música salva não pode mudar. Não reordene `STY` e não altere os padrões de um estilo existente. Para uma ideia nova, acrescente um estilo no fim da lista e a posição dele na tela em `SHOW`. O código guarda cada resposta em um só algarismo, então um décimo estilo exige mudar `enc` e `dec`.
+- Uma música salva não pode mudar. Não reordene `STY` e não altere os padrões de um estilo existente. Para uma ideia nova, acrescente um estilo no fim da lista e a posição dele na tela em `SHOW`. O código guarda cada resposta em um só caractere de base 36, então cabem até 35 estilos.
 - `QUIZ1` é a primeira edição das perguntas e existe para abrir códigos antigos.
 - A chave `techno-cyber` guarda a lista das pessoas no navegador. Não a renomeie.
 - Não inclua samples nem gravações.

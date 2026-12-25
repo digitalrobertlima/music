@@ -2,6 +2,11 @@
 
 Cada versão corresponde a um pull request.
 
+## 9. Ethereal Cyber Funk (25/12/2026)
+
+- Décimo estilo, criado para este app: coro gigante, notas beliscadas em valsa, linha ácida e batida de funk.
+- As combinações de respostas passam para 403.536.070.
+
 ## 8. Voz e clima etéreo (24/12/2026)
 
 - Seis vozes sintéticas sem palavras: Aah, Ooh, Coral, Canto distante, Sussurro e Robô.
