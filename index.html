@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gerador de músicas</title>
-<meta name="claude:search" content="Gerador de músicas que roda no navegador. A pessoa responde 10 perguntas só tocando nas opções, como estilo, finalidade, duração e sentimento, e ganha uma faixa nova. Tem techno cyber, funk do Rio, funk de Minas, funk de carnaval, lo-fi, synthwave, bossa eletrônica, trilha de cinema, Natal e Meditação cyber e Ethereal Cyber Funk, um estilo próprio com coro gigante, funk e techno. Tem vozes sintéticas sem palavras e clima etéreo. Também dá para gerar ao acaso, montar parte por parte, mexer nos controles, salvar e baixar em MP3. Visual verde escuro com chuva de símbolos no ritmo. Também: music generator, groovebox.">
+<meta name="claude:search" content="Gerador de músicas que roda no navegador. A pessoa responde 10 perguntas só tocando nas opções, como estilo, finalidade, duração e sentimento, e ganha uma faixa nova. Tem techno cyber, funk do Rio, funk de Minas, funk de carnaval, lo-fi, synthwave, bossa eletrônica, trilha de cinema, Natal e Meditação cyber, Circuito pesado e Ethereal Cyber Funk, um estilo próprio com coro gigante, funk e techno. Tem vozes sintéticas sem palavras e clima etéreo. Também dá para gerar ao acaso, montar parte por parte, mexer nos controles, salvar e baixar em MP3. Visual verde escuro com chuva de símbolos no ritmo. Também: music generator, groovebox.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=DotGothic16&display=swap">
 <style>
@@ -288,8 +288,13 @@ const STY=[
  // sem batida: o acorde enche em um compasso e esvazia no outro, como uma respiração. med troca toda a escrita por medEvents
  {n:'Meditação cyber',mx:[.5,1.3,1.15,.95,3,.62,2.1],bpm:[44,68],c:'#0d5f63',z:'1357997531135799',sc:'dorico',swing:0,duck:.06,med:1,room:.9,tail:1.2,kick:[90,.05,.24,.02],sn:'rim',snl:.05,hat:[.2,.5],
   k:['x..o............'],s:['................'],h:['................'],o:['................'],p:['................'],pg:'conga',
-  b:['1...............'],bw:'sine',bc:.2,bl:16,c_:['................'],ci:'cordas',cl:16,ext:[0,4,9],pr:[[0,0,3,3],[0,0,4,4],[0,0,6,6],[0,0,2,2]],li:'flauta',ld:.3,air:.2}];
-const SHOW=[9,10,8,0,1,2,7,3,4,5,6]; // ordem na tela; o número do estilo vai no código da música e não pode mudar
+  b:['1...............'],bw:'sine',bc:.2,bl:16,c_:['................'],ci:'cordas',cl:16,ext:[0,4,9],pr:[[0,0,3,3],[0,0,4,4],[0,0,6,6],[0,0,2,2]],li:'flauta',ld:.3,air:.2},
+ // o auge é da máquina: grave rasgado e picotado, batida em meio tempo e caixa enorme. A orquestra é tempero: cordas e sintetizador
+ // dividem o mesmo desenho rápido, e o tema de metais só entra na segunda metade. orq liga orchEvents
+ {n:'Circuito pesado',mx:[1.15,.9,1.5,1,.95,.95,.9],bpm:[82,116],c:'#2c3350',z:'9999777755553399',sc:'menor',swing:0,duck:.35,rise:1,orq:1,room:.7,tail:.8,kick:[160,.055,.34,.3],sn:'snare',snl:.16,hat:[.5,.45],
+  k:['x.........x.....','x......x........','x..x......x.....','x.....x...x..o..'],s:['........x.......','........x......o','........x..o....'],h:['..x...x...x...x.','x.x.x.x.x.x.x.x.','................'],o:['................'],p:['................','......o.......oo'],pg:'tom',
+  b:['1.......1.......','1..1..1.1..1..1.','1.....1.1.....1.'],bw:'sawtooth',bc:.25,bl:3,c_:['x...............'],ci:'cordas',cl:15,ext:[0,2,4],pr:[[0,5,2,6],[0,3,5,6],[0,0,5,6],[0,5,3,4],[0,2,5,3]],li:'tema',ld:.4,air:.2}];
+const SHOW=[11,9,10,8,0,1,2,7,3,4,5,6]; // ordem na tela; o número do estilo vai no código da música e não pode mudar
 const bpm=st=>{const [a,b]=STY[st.y??0].bpm;return Math.round(a+(b-a)*st.p[0]/100)};
 const barsOf=st=>st.y==null?Math.max(5,Math.round(st.d*34)):Math.max(2,Math.floor((st.d*60-.2)*bpm(st)/240));
 const LEN=[[.25,'15 s'],[.5,'30 s'],[1,'1 min'],[1.5,'1:30'],[2,'2 min'],[3,'3 min'],[5,'5 min']];
@@ -349,7 +354,7 @@ function stylize(song,st){
   r=X(4);song.cp=pickOf(r,S.c_);song.prog=pickOf(r,S.pr);song.inv=Math.floor(r()*3);
   r=X(5);song.inst=S.li;let d=pickOf(r,[0,2,4,7]);
   const mot=()=>Array.from({length:32},(_,i)=>{d=Math.max(-2,Math.min(9,d+pickOf(r,[-2,-1,-1,0,1,1,2])));return{thr:r()*(i%4==0?.62:i%2==0?.85:1.5),deg:d,len:pickOf(r,[1,2,2,3,4]),vel:.6+r()*.4}});
-  song.mot=[mot(),mot()];song.ldens=S.ld;if(S.cat)catSong(song,X);if(S.med)medSong(song,X);
+  song.mot=[mot(),mot()];song.ldens=S.ld;if(S.cat)catSong(song,X);if(S.med)medSong(song,X);if(S.orq)orchSong(song,X);
 }
 // melodia de 8 compassos que dá para cantarolar: pergunta, resposta, outra pergunta mais alta e a volta para casa
 function catSong(song,X){
@@ -361,6 +366,35 @@ function catSong(song,X){
   song.pz=pickOf(q,['x..x..x..x..','x...x.x.x...','x.x.x...x.x.','x..x.x..x.x.']);song.arp=Array.from({length:12},(_,i)=>i?pickOf(q,[2,4,7,9,11]):0);
   const c=X(2);song.cb=pickOf(c,['x..x..x.........','x..x..x...x..x..','......x..x..x...']);song.rain=Array.from({length:64},X(1));song.open=X(6)()<.5?'o':'a';
   const y=X(3);y();y();song.ac=Array.from({length:16},(_,i)=>({t:y()*(i%3==0?.55:1),d:pickOf(y,[0,0,4,7,2,9]),h:y()<.3}));
+}
+// tema largo de 8 compassos, desenho rápido das cordas e fatias do grave
+function orchSong(song,X){
+  const RH=[[[0,16]],[[0,8],[8,8]],[[0,12],[12,4]],[[0,6],[6,10]],[[0,4],[4,12]]],r=X(5),mel={};let d=pickOf(r,[0,2,4]);
+  const bar=()=>pickOf(r,RH).map(([a,l])=>({a,l,d:d=Math.max(-1,Math.min(9,d+pickOf(r,[-3,-2,-1,1,2,3,4])))})),put=(b,ns)=>ns.forEach(n=>mel[b*16+n.a]=n),A=bar(),B=bar();
+  put(0,A);put(1,B);put(2,A);put(3,[{a:0,l:16,d:pickOf(r,[4,1,2])}]);d+=2;put(4,bar());put(5,bar());put(6,A);put(7,[{a:0,l:16,d:0}]);song.mel=mel;
+  const q=X(4),row=()=>Array.from({length:8},(_,i)=>i%4==0?pickOf(q,[0,0,4]):pickOf(q,[0,2,4,7,8,9]));song.osti=[row(),row()];song.turn=pickOf(q,[8,8,4,6]);
+  const b=X(3);song.cut16=Array.from({length:32},(_,i)=>({on:i%16==0||b()<.62,f:b(),o:b()<.2?12:0,g:b()<.16,l:pickOf(b,[.5,.9,.9,1.6])}));
+}
+function orchEvents(st,song,on,add,{i,bar,sec,auge,rise,last,c,en,pr}){
+  const S=song.S,at=bar-sec.at,dig=auge,half=at>=sec.len/2,fit=(d,lo)=>{let n=note(st,song,d,36);while(n>=lo+12)n-=12;while(n<lo)n+=12;return n};
+  if(dig&&at%4==3&&i>=12&&sec.len>3){ // tudo para e só a máquina gagueja
+    on.splice(0,6,0,0,0,0,0,0);add(3,'rasga',.9,{n:fit(c,33),f:(i-11)/4,len:.45,g:1});if(i%2==0)add(2,song.sn,.4+(i-12)*.15);return}
+  if(on[4]&&(en>.1||i%2==0)){ // o desenho troca de mãos no meio do compasso
+    const k=song.osti[bar&1][i%8],str=dig?i%2==0&&i<song.turn:i<song.turn,v=(i%4==0?1:.62)*(rise?.55+.6*pr:1);
+    if(str)add(4,'arco',v,{ns:[fit(c+k,k>6?67:55)]});else add(4,'fita',v*.8,{n:fit(c+k,k>6?67:55),pr:rise?pr:auge?.75:.35});
+    if(i%8==0)add(4,'arco',.8*v,{ns:[fit(c,43)]});
+  }
+  if(on[2]){
+    if(i==0&&(at%2==0||en>.6)||i==14&&at%4==3&&!dig)add(2,'timpano',i?.6:.95,{n:fit(i?c+4:c,34)});
+    if(rise&&last&&i%(pr>.9?1:2)==0)add(2,'timpano',.3+.6*(i/16),{n:fit(c,34)}); // rufo
+  }
+  if(on[1]&&auge&&(at==0||at%8==0)&&i==0)add(1,'prato',.9);
+  if(on[2]&&dig&&i==8)add(2,'estouro',1); // a caixa ganha uma segunda camada, bem maior
+  if(on[0]&&dig&&i==0)add(0,'surdo',1);
+  if(on[3]&&dig){on[3]=0;const s=song.cut16[(bar&1)*16+i];if(s.on&&i!=8&&i!=9&&(en>.2||i%2==0))add(3,'rasga',.95,{n:fit(c,33)+s.o,f:s.f,len:s.l,g:s.g&&en>.35})}
+  if(on[5]){const m=song.mel[(bar&7)*16+i];if(m){let d=m.d;if(i%8==0&&((d-c)%7+7)%7%2)d--;let n=note(st,song,d,36);while(n>76)n-=12;while(n<57)n+=12;
+    if(dig&&!half&&sec.len>3)return; // primeiro o peso, depois o tema por cima
+    if(song.inst=='tema')add(5,'tema',.95,{n,len:m.l,big:auge&&en>.3});else add(5,'ld',.95,{n:n+(song.lup||0),i:song.inst,len:m.l})}}
 }
 // meditação: notas soltas da escala de cinco notas, com muito silêncio entre elas
 function medSong(song,X){
@@ -447,6 +481,7 @@ function styleEvents(st,song,step,sec,bar,pr,open){
     }
   }
   if(S.cat)catEvents(st,song,on,add,{i,bar,sec,auge,rise,last,c:song.prog[bar&3],en,pr});
+  if(S.orq)orchEvents(st,song,on,add,{i,bar,sec,auge,rise,last,c:song.prog[bar&3],en,pr});
   if(S.natal){
     if(on[1]&&(i%4==0||!song.kit?.thin&&(en>.3&&i%4==2||en>.7)))add(1,'guizo',i%8==4?1:i%4==0?.75:i%4==2?.5:.28);
     if(i==0&&bar==sec.at&&on[6])add(6,'sinao',auge?.9:.6,{n:note(st,song,song.prog[bar&3],12)});
@@ -473,7 +508,7 @@ function styleEvents(st,song,step,sec,bar,pr,open){
     const ns=S.ext.map((e,q)=>{let n=note(st,song,c+e,24);while(n>song.root+39+song.inv*2)n-=12;return n});
     add(4,'ch',v*(sec.k==0||sec.k==6?.75:1),{n:ns[0],ns:[...new Set(ns)],i:S.ci,len:S.cl});
   }
-  if(on[5]&&!S.cat){
+  if(on[5]&&!S.cat&&!S.orq){
     const m=song.mot[((bar>>1)&3)==2?1:0][(bar&1)*16+i];
     if(m.thr<song.ldens*(.25+en*1.35)){let d=m.deg;if(i%4==0){const q=((d-c)%7+7)%7;if(q%2)d-=1}add(5,'ld',m.vel,{n:note(st,song,d,36+(song.lup||0)),i:song.inst,len:m.len});if(en>.92)add(5,'ld',m.vel*.55,{n:note(st,song,d+2,36+(song.lup||0)),i:song.inst,len:m.len})}
   }
@@ -817,6 +852,14 @@ class Engine{
         case'agogo':this.buf(SND.agogo(),B[2],t,v*1.1,e.n>0?1.335:1);break;
         case'repique':this.buf(SND.repique(),B[2],t,v*1.1,2**((e.n>0?4:-3)/12));break;
         case'coro':this.choir(e,t,sd*e.len*(e.lead?.96:1));break;
+        case'arco':for(const n of e.ns)this.voice([['sawtooth',hz(n),-10],['sawtooth',hz(n),8]],t,v*.3,.012,sd*.55,.07,3400*br,1500*br,.7,B[4],(n%5-2)*.18);break; // cordas em golpes curtos
+        case'fita':this.voice([['square',f],['sawtooth',f,7]],t,v*.2,.003,sd*.5,.05,(500+e.pr*3800)*br,380*br,7,B[4],step%4<2?-.4:.4);break;
+        case'tema':{const L=sd*e.len*.94,at=Math.min(.14,L*.3);this.voice([['sawtooth',f,-7],['sawtooth',f,6],['sawtooth',f*2,3]],t,v*.17,at,L,.3,1200*br,2600*br,.8,B[5],-.15);
+          if(e.big)this.voice([['sawtooth',f/2,-5],['sawtooth',f/2,7]],t,v*.2,at,L,.25,700*br,1700*br,1,B[5],.2);break}
+        case'estouro':this.buf(SND.snare(.15,.2),B[2],t,v*.8,.72);this.buf(SND.clap(song.perc),B[2],t+.004,v*.55);break;
+        case'timpano':this.buf(SND.surdo(),B[2],t,v*1.3,2**((e.n-37)/12));break;
+        case'prato':this.buf(SND.hat({tone:.15},.5),B[1],t,v);break;
+        case'rasga':{const N=e.g?3:1,L=sd*(e.g?1/N*.6:e.len*.85);for(let k=0;k<N;k++)this.voice([['sawtooth',f*2,-9],['sawtooth',f*2,9],['square',f],['sine',f]],t+k*sd/N,v*.5,.003,L,.012,(260+e.f*2600)*br*(.7+w*.7),(200+(1-e.f)*1100)*br,6,this.bassIn);break} // grave fatiado; g repete a fatia três vezes
         case'drone':{const L=sd*e.len;this.voice([['sine',f],['sine',f*1.003],['triangle',f*2],...(e.fifth?[['sine',f*3]]:[])],t,v*.3,L*.25,L*.75,L*.3,700*br,500*br,.5,B[3]);break}
         case'respiro':{const L=sd*e.len;for(const [n,p] of e.ns.map((n,q)=>[n,(q%2*2-1)*.45]))this.voice([['sawtooth',hz(n),-7],['sawtooth',hz(n),7]],t,v*.12,L*.48,L*.5,L*.5,300*br,1500*br,.6,B[4],p);break}
         case'folego':{const L=sd*e.len,z=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();z.buffer=wave(c.sampleRate,...SND.noise());z.loop=true;b.type='bandpass';b.Q.value=.7;b.frequency.setValueAtTime(500,t);b.frequency.linearRampToValueAtTime(1700*br,t+L*.48);b.frequency.linearRampToValueAtTime(400,t+L);

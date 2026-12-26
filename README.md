@@ -44,6 +44,7 @@ No site aberto pelo Chrome no Android, a música foi feita para continuar com a 
 | Natal | 84 a 136 BPM | guizos, sinos, caixinha de música, coral |
 | Ethereal Cyber Funk | 100 a 142 BPM | coro gigante, notas beliscadas, linha ácida, batida de funk |
 | Meditação cyber | 44 a 68 BPM | acordes que respiram, taças, coro suave, chuva digital |
+| Circuito pesado | 82 a 116 BPM | grave rasgado e picotado, caixa enorme, orquestra ao fundo |
 
 O estilo Natal usa só timbres e clima da época. As melodias vêm do sorteio, e nenhuma canção natalina foi usada como base.
 
@@ -56,6 +57,14 @@ O estilo Natal usa só timbres e clima da época. As melodias vêm do sorteio, e
 - **Funk:** bumbo, congas e grave na batida quebrada 3+3+2, que o coro também canta em sílabas curtas.
 
 As notas beliscadas giram em grupos de 3, como uma valsa, sobre a batida em 4. As duas contagens se desencontram e se reencontram a cada 3 compassos. As notas beliscadas e a melodia também atrasam alguns milésimos, como quem respira.
+
+### Circuito pesado
+
+O peso vem primeiro. No auge, um grave distorcido é cortado em fatias, e algumas delas gaguejam três vezes no espaço de uma. A batida anda em meio tempo, com uma caixa enorme no terceiro tempo do compasso. A cada 4 compassos tudo para e só a máquina responde.
+
+A orquestra é o tempero. Cordas em golpes curtos e um sintetizador dividem o mesmo desenho rápido, e um completa a frase do outro. Os tímpanos fazem o rufo antes do auge, e o tema de metais só entra na segunda metade dele.
+
+A mistura de orquestra com sintetizador é uma técnica comum em trilhas de ficção científica. Nenhuma melodia, gravação ou trecho de trilha existente foi usado.
 
 ### Meditação cyber
 
@@ -90,7 +99,7 @@ O **Etéreo** acrescenta uma sala muito longa, notas agudas que crescem devagar,
 9. Quanta coisa acontece ao mesmo tempo?
 10. Como ela termina?
 
-A primeira tem 11 opções e as outras têm 7: 11 × 7^9 = **443.889.677** combinações de respostas.
+A primeira tem 12 opções e as outras têm 7: 12 × 7^9 = **484.243.284** combinações de respostas.
 
 ## Semente e código da música
 
