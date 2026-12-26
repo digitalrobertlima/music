@@ -43,6 +43,7 @@ No site aberto pelo Chrome no Android, a música foi feita para continuar com a 
 | Trilha de cinema | 58 a 100 BPM | cordas longas, tambores graves, coral |
 | Natal | 84 a 136 BPM | guizos, sinos, caixinha de música, coral |
 | Ethereal Cyber Funk | 100 a 142 BPM | coro gigante, notas beliscadas, linha ácida, batida de funk |
+| Meditação cyber | 44 a 68 BPM | acordes que respiram, taças, coro suave, chuva digital |
 
 O estilo Natal usa só timbres e clima da época. As melodias vêm do sorteio, e nenhuma canção natalina foi usada como base.
 
@@ -55,6 +56,12 @@ O estilo Natal usa só timbres e clima da época. As melodias vêm do sorteio, e
 - **Funk:** bumbo, congas e grave na batida quebrada 3+3+2, que o coro também canta em sílabas curtas.
 
 As notas beliscadas giram em grupos de 3, como uma valsa, sobre a batida em 4. As duas contagens se desencontram e se reencontram a cada 3 compassos. As notas beliscadas e a melodia também atrasam alguns milésimos, como quem respira.
+
+### Meditação cyber
+
+Não tem batida. Os acordes, o coro e um sopro de ar enchem durante um compasso e esvaziam no seguinte, no ritmo de uma respiração lenta. Na velocidade mais baixa, cada ciclo dura cerca de 11 segundos. Uma taça ressoa a cada quatro compassos, um coração bate bem ao fundo, e o lado cyber aparece em gotas digitais e bipes distantes. Para muito silêncio, baixe a Energia.
+
+É música para relaxar, sem promessa de efeito sobre a saúde.
 
 ## Voz e clima etéreo
 
@@ -83,7 +90,7 @@ O **Etéreo** acrescenta uma sala muito longa, notas agudas que crescem devagar,
 9. Quanta coisa acontece ao mesmo tempo?
 10. Como ela termina?
 
-A primeira tem 10 opções e as outras têm 7: 10 × 7^9 = **403.536.070** combinações de respostas.
+A primeira tem 11 opções e as outras têm 7: 11 × 7^9 = **443.889.677** combinações de respostas.
 
 ## Semente e código da música
 
