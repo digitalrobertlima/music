@@ -4,7 +4,7 @@ Cada versão corresponde a um pull request.
 
 ## 11. Circuito pesado (25/12/2026)
 
-- Grave distorcido e picotado, batida em meio tempo e caixa enorme, com cordas, tímpano e metais de tempero.
+- Peso do começo ao fim: grave distorcido e picotado, batida em meio tempo e caixa enorme, com cordas, tímpano, metais e uma parede de sintetizadores de tempero.
 - As combinações de respostas passam para 484.243.284.
 
 ## 10. Meditação cyber (25/12/2026)
