@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gerador de músicas</title>
-<meta name="claude:search" content="Gerador de músicas que roda no navegador. A pessoa responde 10 perguntas só tocando nas opções, como estilo, finalidade, duração e sentimento, e ganha uma faixa nova. Tem techno cyber, funk do Rio, funk de Minas, funk de carnaval, lo-fi, synthwave, bossa eletrônica, trilha de cinema, Natal e Ethereal Cyber Funk, um estilo próprio com coro gigante, funk e techno. Tem vozes sintéticas sem palavras e clima etéreo. Também dá para gerar ao acaso, montar parte por parte, mexer nos controles, salvar e baixar em MP3. Visual verde escuro com chuva de símbolos no ritmo. Também: music generator, groovebox.">
+<meta name="claude:search" content="Gerador de músicas que roda no navegador. A pessoa responde 10 perguntas só tocando nas opções, como estilo, finalidade, duração e sentimento, e ganha uma faixa nova. Tem techno cyber, funk do Rio, funk de Minas, funk de carnaval, lo-fi, synthwave, bossa eletrônica, trilha de cinema, Natal e Meditação cyber e Ethereal Cyber Funk, um estilo próprio com coro gigante, funk e techno. Tem vozes sintéticas sem palavras e clima etéreo. Também dá para gerar ao acaso, montar parte por parte, mexer nos controles, salvar e baixar em MP3. Visual verde escuro com chuva de símbolos no ritmo. Também: music generator, groovebox.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=DotGothic16&display=swap">
 <style>
@@ -284,8 +284,12 @@ const STY=[
  {n:'Ethereal Cyber Funk',mx:[.85,.9,1.25,.6,1.8,1.3,2.1],bpm:[100,142],c:'#4b3a9c',z:'9336936939639363',sc:'menor',swing:0,duck:.28,rise:1,cat:1,room:.8,tail:1.1,kick:[170,.045,.26,.35],sn:'clap',snl:.08,hat:[.7,.5],
   k:['x..x..x...x.....','x..x..x.x..x....','x.....x.x..x....','x..x..x.x..x..x.'],s:['....x.......x...','...x..x.....x...','......x.....x...'],h:['................','..............o.'],o:['................'],
   p:['..x..x....x..x..','..x..x....x..x.o','x.ox.o..x.ox.oxo'],pg:'conga',
-  b:['1.....1...1.....','1..1..1.........','1.......1.5.....'],bw:'sine',bc:.4,bl:3.2,c_:['................'],ci:'cordas',cl:8,ext:[0,2,4],pr:[[0,5,2,6],[0,2,5,6],[0,5,3,6],[5,6,0,2],[0,3,5,4]],li:'coro',ld:.4,air:.22}];
-const SHOW=[9,8,0,1,2,7,3,4,5,6]; // ordem na tela; o número do estilo vai no código da música e não pode mudar
+  b:['1.....1...1.....','1..1..1.........','1.......1.5.....'],bw:'sine',bc:.4,bl:3.2,c_:['................'],ci:'cordas',cl:8,ext:[0,2,4],pr:[[0,5,2,6],[0,2,5,6],[0,5,3,6],[5,6,0,2],[0,3,5,4]],li:'coro',ld:.4,air:.22},
+ // sem batida: o acorde enche em um compasso e esvazia no outro, como uma respiração. med troca toda a escrita por medEvents
+ {n:'Meditação cyber',mx:[.5,1.3,1.15,.95,3,.62,2.1],bpm:[44,68],c:'#0d5f63',z:'1357997531135799',sc:'dorico',swing:0,duck:.06,med:1,room:.9,tail:1.2,kick:[90,.05,.24,.02],sn:'rim',snl:.05,hat:[.2,.5],
+  k:['x..o............'],s:['................'],h:['................'],o:['................'],p:['................'],pg:'conga',
+  b:['1...............'],bw:'sine',bc:.2,bl:16,c_:['................'],ci:'cordas',cl:16,ext:[0,4,9],pr:[[0,0,3,3],[0,0,4,4],[0,0,6,6],[0,0,2,2]],li:'flauta',ld:.3,air:.2}];
+const SHOW=[9,10,8,0,1,2,7,3,4,5,6]; // ordem na tela; o número do estilo vai no código da música e não pode mudar
 const bpm=st=>{const [a,b]=STY[st.y??0].bpm;return Math.round(a+(b-a)*st.p[0]/100)};
 const barsOf=st=>st.y==null?Math.max(5,Math.round(st.d*34)):Math.max(2,Math.floor((st.d*60-.2)*bpm(st)/240));
 const LEN=[[.25,'15 s'],[.5,'30 s'],[1,'1 min'],[1.5,'1:30'],[2,'2 min'],[3,'3 min'],[5,'5 min']];
@@ -345,7 +349,7 @@ function stylize(song,st){
   r=X(4);song.cp=pickOf(r,S.c_);song.prog=pickOf(r,S.pr);song.inv=Math.floor(r()*3);
   r=X(5);song.inst=S.li;let d=pickOf(r,[0,2,4,7]);
   const mot=()=>Array.from({length:32},(_,i)=>{d=Math.max(-2,Math.min(9,d+pickOf(r,[-2,-1,-1,0,1,1,2])));return{thr:r()*(i%4==0?.62:i%2==0?.85:1.5),deg:d,len:pickOf(r,[1,2,2,3,4]),vel:.6+r()*.4}});
-  song.mot=[mot(),mot()];song.ldens=S.ld;if(S.cat)catSong(song,X);
+  song.mot=[mot(),mot()];song.ldens=S.ld;if(S.cat)catSong(song,X);if(S.med)medSong(song,X);
 }
 // melodia de 8 compassos que dá para cantarolar: pergunta, resposta, outra pergunta mais alta e a volta para casa
 function catSong(song,X){
@@ -357,6 +361,33 @@ function catSong(song,X){
   song.pz=pickOf(q,['x..x..x..x..','x...x.x.x...','x.x.x...x.x.','x..x.x..x.x.']);song.arp=Array.from({length:12},(_,i)=>i?pickOf(q,[2,4,7,9,11]):0);
   const c=X(2);song.cb=pickOf(c,['x..x..x.........','x..x..x...x..x..','......x..x..x...']);song.rain=Array.from({length:64},X(1));song.open=X(6)()<.5?'o':'a';
   const y=X(3);y();y();song.ac=Array.from({length:16},(_,i)=>({t:y()*(i%3==0?.55:1),d:pickOf(y,[0,0,4,7,2,9]),h:y()<.3}));
+}
+// meditação: notas soltas da escala de cinco notas, com muito silêncio entre elas
+function medSong(song,X){
+  const r=X(5),P=[0,1,2,4,5,7,8,9],mel={};let k=2+Math.floor(r()*3);
+  for(let b=0;b<8;b++)if(b%2==0||r()<.4){k=Math.max(0,Math.min(7,k+pickOf(r,[-2,-1,1,2])));mel[b*16+pickOf(r,[2,4,6,8])]={d:P[k],l:pickOf(r,[6,8,10]),t:r()}}
+  song.mel=mel;const q=X(4);song.bits=Array.from({length:[5,7,9,11][Math.floor(q()*4)]},()=>({d:pickOf(q,P),t:q()}));
+  song.rain=Array.from({length:64},X(1));const c=X(2);song.taca=Array.from({length:8},(_,b)=>({on:b%4==0||c()<.3,d:pickOf(c,[0,4,7]),at:b%4?pickOf(c,[0,8,12]):0}));song.open=X(6)()<.5?'o':'a';song.dr=X(3)()<.5;
+}
+function medEvents(st,song,step,sec,bar,add){
+  const i=step&15,en=st.p[3]/100,gl=st.p[4]/100,c=song.prog[bar&2],q=bar&7,fit=(d,lo)=>{let n=note(st,song,d,36);while(n>=lo+12)n-=12;while(n<lo)n+=12;return n},quiet=sec.k==0||sec.k==3||sec.k==6,two=bar+1<song.bars;
+  if(!quiet&&(i==0||i==3)&&(en>.15||bar%2==0))add(0,'kick',i?.45:.7);                 // coração bem ao fundo
+  if(!quiet&&en>.6&&i==8)add(0,'kick',.4);
+  if(song.rain[(bar*16+i)&63]<.05+en*.22)add(1,'gota',.3+song.rain[(bar*16+i+9)&63]*.4,{n:fit([0,4,7,9][(bar+i)&3],84),pan:song.rain[(i*3+bar)&63]*1.6-.8});
+  const T=song.taca[q];if(T.on&&i==T.at)add(2,'taca',q%4?.6:1,{n:fit(T.d,q%4?60:53)});
+  if(song.kit&&!song.kit.thin&&en>.3&&(i==6||i==14)&&!quiet)add(2,song.sn,.16,{n:0});
+  if(i==0&&bar%2==0){
+    const len=two?32:16;
+    add(3,'drone',.9,{n:fit(c,33),len,fifth:song.dr});
+    add(4,'respiro',.8,{ns:[...new Set([fit(c,50),fit(c+4,55),fit(c+2,60),fit(c+8,64)])],len});
+    add(6,'coro',quiet?.6:.85,{ns:[fit(c,52),fit(c+4,57),fit(c+7,64)],len:len*.7,a:'u',b:quiet?'u':song.open});
+    add(6,'folego',.5,{len});
+  }
+  const L=song.bits.length,b=song.bits[(bar*16+i)%L];                                   // terminal distante, em ciclo ímpar: nunca cai no mesmo lugar
+  if(i%2==0&&b.t<.12+en*.6)add(4,'bit',.35+.35*Math.sin((bar*16+i)/19)**2,{n:fit(b.d,72),pan:Math.sin((bar*16+i)/7)*.8});
+  const m=song.mel[q*16+i];if(m&&m.t<.45+en*.6+(song.ldens-.3))add(5,'ld',.6,{n:fit(m.d,62)+(song.lup||0),i:song.inst,len:m.l});
+  if(i==0&&song.tx)add(6,'tx',1,{x:song.tx});
+  const z=song.air.blip[step&63];if(i&&z.thr<gl*.2)add(6,'blip',.12+z.v*.2,{n:z.n});
 }
 function catEvents(st,song,on,add,{i,bar,sec,auge,rise,last,c,en,pr}){
   const u=(bar-sec.at)*16+i,sway=.012+.012*Math.sin(u/21),fit=(d,lo)=>{let n=note(st,song,d,36);while(n>=lo+12)n-=12;while(n<lo)n+=12;return n},deg=(d,k)=>k&&((d-c)%7+7)%7%2?d-1:d;
@@ -396,6 +427,7 @@ const SMASK=[[0,1,0,0,1,0,1],[1,1,0,1,1,0,1],[1,1,1,1,1,1,1],[0,0,0,0,1,1,1],[0,
 function styleEvents(st,song,step,sec,bar,pr,open){
   const S=song.S,i=step&15,on=[...SMASK[sec.k]],en=st.p[3]/100,gl=st.p[4]/100,last=bar==sec.at+sec.len-1&&sec.len>1,rise=S.rise&&sec.n=='Sobe',auge=sec.n=='Auge',out=[],u=song.use||{};
   const op=Math.max(.03,open*(song.cut||1)+(en-.5)*.5),add=(l,k,v,o)=>out.push({l,k,v,open:op,...o}),hit=(p,g=.6)=>p[i]=='x'?1:p[i]=='o'&&en>g?.45:0;
+  if(S.med){medEvents(st,song,step,sec,bar,add);return out}
   // escada de energia: baixo e bumbo, pratos, percussão, notas fracas, pratos cheios, solo em duas vozes
   let v;
   const hush=S.gap&&auge&&(bar&3)==3&&i>=8; // o vazio antes de a batida voltar
@@ -481,7 +513,7 @@ function build(st){
     if(u?.hook)form=form.slice(form.findIndex(([k])=>KIND[k]=='Auge'));}
   if(total<20){const a=form[0][0],z=form[form.length-1][0],m=k=>KIND[k]=='Auge';least=1;form=[...(m(a)?[]:[[a,.2]]),[5,.6],...(m(z)?[]:[[z,.2]])]}
   const sum=form.reduce((x,[,f])=>x+f,0);
-  song.sec=form.map(([k,f],i)=>{const len=i==form.length-1?total-at:least==1?Math.max(1,Math.round(total*f/sum)):Math.max(2,Math.round(total*f/sum/2)*2);const s={n:KIND[k],k,at,len,i};at+=len;return s});
+  song.sec=form.map(([k,f],i)=>{const len=i==form.length-1?total-at:least==1?Math.max(1,Math.round(total*f/sum)):Math.max(2,Math.round(total*f/sum/2)*2);const s={n:KIND[k],k,at,len,i};at+=len;return s}).filter(s=>s.len>0);
   song.bars=total;
   let r=R(0);song.kick={f0:170+r()*190,pd:.018+r()*.03,dec:.17+r()*.1,click:.1+r()*.4,fill:Math.floor(r()*4),ghost:r()<.4?pick(r,[7,10,11,14]):-1};
   r=R(1);song.hat={tone:r(),thr:Array.from({length:16},()=>r()),vel:Array.from({length:16},()=>.45+r()*.55),swing:r()*.14,ride:r()<.4};
@@ -500,6 +532,7 @@ function build(st){
   r=R(6);song.air={deg:pick(r,[[0,4],[0,2,4],[0,1],[0,4,6],[0,5]]),move:[0,0,pick(r,[0,1,5]),pick(r,[0,1,6])],lfo:r(),blip:Array.from({length:64},()=>({thr:r(),n:r(),v:r()}))};
   if(st.y)stylize(song,st);
   if(st.q)(st.y==null?answer:answer2)(song,st);
+  if(song.S?.med){const p=song.prog,b=p.find(x=>x!=p[0])??p[0];song.prog=[p[0],p[0],b,b]} // um acorde por respiração
   return song;
 }
 const wrap=(song,step)=>{const n=song.bars*16;return((step%n)+n)%n};
@@ -665,7 +698,7 @@ class Engine{
     s(1,this.rev,.05);s(2,this.rev,.22);s(4,this.rev,.1);s(5,this.rev,.4);s(6,this.rev,.35);
     this.sends=[s(4,this.dl,.2),s(5,this.dl,.4),s(2,this.dl,.1),s(6,this.dl,.15)];
     this.vox=G(0);this.vox.connect(this.duck);const vr=G(.45);this.vox.connect(vr).connect(this.rev);
-    if(song.S?.cat){this.ether();wave(ctx.sampleRate,...SND.massa(),2)}
+    if(song.S?.cat||song.S?.med){this.ether();wave(ctx.sampleRate,...SND.massa(),2)}
     this.apply(true);
   }
   // a sala enorme do etéreo só existe quando alguém pede
@@ -684,7 +717,7 @@ class Engine{
     this.bus.forEach((b,l)=>set(b.gain,st.m>>l&1?lv[l]*(this.song.mixg?.[l]??1):0));
     set(this.dl.delayTime,this.sd*3);const ec=this.song.glitch?.echo||0;set(this.fb.gain,Math.min(.78,.3+gl*.35+ec));
     const e=st.e||[0,0,0];set(this.vox.gain,e[1]/100*1.25);
-    const et=Math.max(e[2],this.song.S?.cat?50:0);if(et&&!this.eth)this.ether();
+    const et=Math.max(e[2],this.song.S?.cat?50:this.song.S?.med?55:0);if(et&&!this.eth)this.ether();
     this.ethS?.forEach(([g,v])=>set(g.gain,v*et/100*1.6));
     this.sends.forEach((g,i)=>set(g.gain,[.14,.3,.05,.1][i]+gl*.25+ec));
   }
@@ -784,6 +817,12 @@ class Engine{
         case'agogo':this.buf(SND.agogo(),B[2],t,v*1.1,e.n>0?1.335:1);break;
         case'repique':this.buf(SND.repique(),B[2],t,v*1.1,2**((e.n>0?4:-3)/12));break;
         case'coro':this.choir(e,t,sd*e.len*(e.lead?.96:1));break;
+        case'drone':{const L=sd*e.len;this.voice([['sine',f],['sine',f*1.003],['triangle',f*2],...(e.fifth?[['sine',f*3]]:[])],t,v*.3,L*.25,L*.75,L*.3,700*br,500*br,.5,B[3]);break}
+        case'respiro':{const L=sd*e.len;for(const [n,p] of e.ns.map((n,q)=>[n,(q%2*2-1)*.45]))this.voice([['sawtooth',hz(n),-7],['sawtooth',hz(n),7]],t,v*.12,L*.48,L*.5,L*.5,300*br,1500*br,.6,B[4],p);break}
+        case'folego':{const L=sd*e.len,z=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();z.buffer=wave(c.sampleRate,...SND.noise());z.loop=true;b.type='bandpass';b.Q.value=.7;b.frequency.setValueAtTime(500,t);b.frequency.linearRampToValueAtTime(1700*br,t+L*.48);b.frequency.linearRampToValueAtTime(400,t+L);
+          g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.13,t+L*.46);g.gain.linearRampToValueAtTime(0,t+L*.96);z.connect(b).connect(g).connect(B[6]);z.start(t);z.stop(t+L);break}
+        case'taca':for(const [m,a,d] of[[1,.42,6],[1.004,.3,5.5],[2.71,.16,3.6],[2.725,.1,3.3],[5.15,.05,1.8]]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(B[2]);o.start(t);o.stop(t+d+.02)}break;
+        case'bit':this.voice([['square',f]],t,v*.1,.006,.05,.12,1500*br,700*br,2,B[4],e.pan);break;
         case'pizz':this.buf(SND.pizz(e.n),B[4],t,v*.9,1);break;
         case'gota':this.voice([['sine',f],['triangle',f*2.01]],t,v*.16,.002,.012,.16,14000,9000,.5,B[1],e.pan);break;
         case'voz':this.sing(e,t,sd*e.len);break;
