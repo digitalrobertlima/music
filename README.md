@@ -60,9 +60,9 @@ As notas beliscadas giram em grupos de 3, como uma valsa, sobre a batida em 4. A
 
 ### Circuito pesado
 
-O peso vem primeiro. No auge, um grave distorcido é cortado em fatias, e algumas delas gaguejam três vezes no espaço de uma. A batida anda em meio tempo, com uma caixa enorme no terceiro tempo do compasso. A cada 4 compassos tudo para e só a máquina responde.
+O peso vai do começo ao fim, sem parte morna. Um grave distorcido é cortado em fatias, e algumas delas gaguejam três vezes no espaço de uma. A batida anda em meio tempo, com uma caixa enorme no terceiro tempo do compasso. No auge, o som abre e tudo fica maior. A cada 4 compassos tudo para e só a máquina responde.
 
-A orquestra é o tempero. Cordas em golpes curtos e um sintetizador dividem o mesmo desenho rápido, e um completa a frase do outro. Os tímpanos fazem o rufo antes do auge, e o tema de metais só entra na segunda metade dele.
+A orquestra é o tempero. Cordas em golpes curtos e um sintetizador dividem o mesmo desenho rápido, e um completa a frase do outro. Os tímpanos fazem o rufo antes do auge, e na segunda metade dele entram o tema de metais e uma parede de sintetizadores bem aberta.
 
 A mistura de orquestra com sintetizador é uma técnica comum em trilhas de ficção científica. Nenhuma melodia, gravação ou trecho de trilha existente foi usado.
 
