@@ -92,6 +92,9 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
 #qo span{flex:1;display:flex;align-items:flex-end;gap:2px;min-height:34px;max-height:70px}#qo i{flex:1;background:var(--glow);border-radius:2px;min-height:3px}
 #qo [aria-pressed=true]{background:var(--ink)!important;color:#04170e}#qo [aria-pressed=true] i{background:#0f7a3c}
 #qinfo{color:var(--soft);font-size:15px;margin-top:14px}#qback{align-self:flex-start;padding:0 14px;margin-top:10px;background:var(--field)}#qback:disabled{display:none}
+.iap{color:var(--soft);font-size:15px;margin-bottom:12px}
+#iabox{width:min(640px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 24px);margin:auto;border:1px solid var(--line);border-radius:14px}#iabox::backdrop{background:#020c07d9}
+#iabox .q{gap:14px;min-height:0;padding:20px}#iabox h2{margin:0}#iatext{width:100%;padding:12px;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;resize:none}#iacopy{background:var(--ink);color:#04170e}#iamsg:empty{display:none}
 @media(min-width:900px){
 main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);grid-template-rows:auto 1fr}
 .stage{grid-row:1/3;padding-bottom:8px}
@@ -130,9 +133,19 @@ section{padding-inline:28px}}
   <p id="msg" role="status"></p>
   <ul id="saved"></ul>
   <form id="load"><input id="code" aria-label="Código da música" placeholder="Cole um código de música" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Abrir</button></form>
+  <h2 style="margin-top:26px">Perguntar a uma IA</h2>
+  <p class="iap">Um texto curto conta como é a música que está aberta. Cole na sua IA e peça título, legenda ou ajuda para ajustar o som.</p>
+  <div class="row"><button id="ia">Ver o texto para a IA</button></div>
   <p class="about"><a href="https://digitalrobertlima.github.io/music/sobre.html" target="_blank" rel="noopener">Como funciona e como usar as músicas</a></p>
 </section>
 </main>
+<dialog id="iabox" aria-labelledby="iat"><div class="q">
+  <h2 id="iat">Perguntar a uma IA</h2>
+  <p>Copie este texto, cole na IA que você usa e escreva o seu pedido no fim.</p>
+  <textarea id="iatext" readonly rows="11" aria-label="Texto para a IA"></textarea>
+  <div class="row"><button id="iacopy">Copiar texto</button><button id="iaclose">Fechar</button></div>
+  <p id="iamsg" role="status"></p>
+</div></dialog>
 <dialog id="quiz" aria-labelledby="qt"><div class="q">
   <div class="qtop"><span id="qn"></span><button id="qskip">Ir para o estúdio</button></div>
   <div id="qbar" aria-hidden="true"></div>
@@ -1071,7 +1084,7 @@ $('ctl').onchange=$('ectl').onchange=()=>held=false;
 const setE=(i,v)=>{if(eng&&!eng.eth)tick(1.2);const e=[...(st.e||[0,0,0])];e[i]=v;st.e=e[0]||e[2]?e:null};
 $('vox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.x;change(()=>{const first=!st.e;setE(0,n);if(n&&st.e){if(!st.e[1])st.e[1]=65;if(first)st.e[2]=45}});if(n&&st.m&&!eng)start(dropAt())};
 $('ectl').oninput=e=>{if(!held){remember();held=true}setE(+e.target.id.slice(1)+1,+e.target.value);refresh()};
-addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();$('play').click()}});
+addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|BUTTON|TEXTAREA/.test(e.target.tagName)){e.preventDefault();$('play').click()}});
 
 // as 10 perguntas, uma por tela; a música cresce a cada resposta
 let qi=0,before=null,qLock=0;
@@ -1113,6 +1126,32 @@ function paintSaved(){
 }
 $('save').onclick=()=>{if(!st.m)return say('A tela está limpa. Ligue pelo menos uma parte antes de salvar.');const c=enc(st);if(!store.list.includes(c))store.list.unshift(c);persist();paintSaved();say(nameOf(st)+' está salva neste aparelho.')};
 $('copy').onclick=async()=>{const c=enc(st);try{await navigator.clipboard.writeText(c);say('Código copiado. Cole aqui em qualquer aparelho para ouvir a mesma música.')}catch{$('code').value=c;$('code').select();say('Copie o código no campo abaixo.')}};
+// texto para colar em qualquer IA: explica o app e descreve a música aberta. Teto de 1.500 letras (testes/resumo-ia.mjs)
+const IA_MAX=1500;
+function iaText(){
+  const names=st.y?LANES2:LANES,on=names.filter((_,l)=>st.m>>l&1),off=names.filter((_,l)=>!(st.m>>l&1));
+  const song=!st.m?'- A tela está limpa: ainda não há música.':[
+    '- Nome dado pelo app: '+nameOf(st),'- Estilo: '+STY[st.y??0].n+', '+bpm(st)+' BPM, '+mmss(total()),
+    '- Controles, de 0 a 100: '+KNOBS.map((k,i)=>k[0]+' '+st.p[i]).join(', '),
+    '- Partes ligadas: '+on.join(', ')+(off.length?'. Desligadas: '+off.join(', '):''),
+    '- Voz: '+(st.e?.[0]?VOX[st.e[0]][0]+', sem palavras, volume '+st.e[1]:'nenhuma')+'. Etéreo: '+(st.e?.[2]||0)].join('\n');
+  return `Fiz uma música no Gerador de músicas. Use os fatos abaixo e me responda em português simples, com passos curtos. Se a resposta não estiver aqui, diga que não sabe. Você não consegue ouvir a música, só ler como ela é.
+
+O APP
+- Grátis, no navegador, sem conta. Os sons são calculados na hora, sem gravações de outras músicas. Não canta letra.
+- Dá para mudar estilo, voz, controles, partes e duração, de 15 segundos a 5 minutos, e baixar em MP3.
+- "Gerar" sorteia outra música no mesmo estilo. "Copiar código" guarda esta para abrir depois.
+- Pode usar em vídeos, até monetizados. Não registre no Content ID do YouTube: outra pessoa pode gerar a mesma música.
+
+A MÚSICA ABERTA AGORA
+${song}
+
+Site: https://digitalrobertlima.github.io/music/
+
+MEU PEDIDO: `}
+$('ia').onclick=()=>{$('iatext').value=iaText();$('iatext').setSelectionRange(0,0);$('iamsg').textContent='';$('iabox').showModal();$('iatext').scrollTop=0};
+$('iaclose').onclick=()=>$('iabox').close();
+$('iacopy').onclick=async()=>{const t=$('iatext');try{await navigator.clipboard.writeText(t.value);$('iamsg').textContent='Copiado. Agora abra a sua IA e cole.'}catch{t.focus();t.select();$('iamsg').textContent='Não deu para copiar sozinho. O texto já está marcado: segure nele e toque em Copiar.'}};
 $('load').onsubmit=e=>{e.preventDefault();const s=dec($('code').value);if(!s)return say('Esse código não parece completo. Copie de novo e tente outra vez.');fresh(()=>{st=s;guided=false});$('code').value='';say('')};
 let dls=null,file=null,busy=false;
 const prog=p=>{$('mp3').textContent=Math.round(p*100)+'%';$('mp3').style.setProperty('--p',p*100+'%')};
@@ -1170,7 +1209,7 @@ function draw(ts){
 }
 function boot(d){const s=d?.code&&dec(d.code);if(s){st=s;song=build(st)}pos=dropAt();paint();paintPlay();paintSaved();if(!s)openQuiz();requestAnimationFrame(draw)}
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
-window.__techno={QUIZ,Engine,COMBOS,render,toMp3,STY,LEN,bpm,build,events,enc,dec,get st(){return st},get playing(){return !!eng},get ahead(){return eng?nextT-ctx.currentTime:0},get keep(){return keep},get ctx(){return ctx}};
+window.__techno={iaText,IA_MAX,QUIZ,Engine,COMBOS,render,toMp3,STY,LEN,bpm,build,events,enc,dec,get st(){return st},get playing(){return !!eng},get ahead(){return eng?nextT-ctx.currentTime:0},get keep(){return keep},get ctx(){return ctx}};
 }
 </script>
 </body>

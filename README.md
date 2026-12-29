@@ -29,6 +29,18 @@ A lista fica só no navegador daquele aparelho. Limpar os dados do navegador apa
 
 No site aberto pelo Chrome no Android, a música foi feita para continuar com a tela bloqueada ou com outro app aberto. A tela de bloqueio mostra pausar, próxima (Gerar) e anterior (Voltar). A economia de bateria do aparelho pode interromper o som. O MP3 baixado toca em qualquer tocador.
 
+## Telas
+
+Computador, tablet e celular.
+
+![Estúdio do gerador de músicas](docs/telas/musicas.webp)
+
+### Perguntar a uma IA
+
+O botão **Ver o texto para a IA** mostra um texto de até 1.500 letras para colar em qualquer IA e tirar dúvidas. Ele explica o app e descreve a música que está aberta: nome, estilo, velocidade, controles, partes e voz. Serve para pedir título, legenda ou ajuda com o som. O app não envia nada: a pessoa vê o texto e decide se cola.
+
+![Caixa com o texto para a IA, no computador, no tablet e no celular](docs/telas/musicas-ia.webp)
+
 ## Estilos
 
 | Estilo | Velocidade | Marca |
@@ -143,6 +155,8 @@ Tudo está no `index.html`, sem etapa de build e sem dependências para tocar. E
 6. **Chuva:** os símbolos que caem são as notas chegando.
 
 Para testar no computador, baixe o repositório e abra o `index.html` no navegador. O site é servido pelo GitHub Pages a partir da `main`.
+
+Teste do texto para a IA: `npm i playwright && node testes/resumo-ia.mjs`.
 
 ### Regras para mudar o código
 

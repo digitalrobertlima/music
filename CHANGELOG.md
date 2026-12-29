@@ -2,6 +2,11 @@
 
 Cada versão corresponde a um pull request.
 
+## 12. Texto para a IA (29/12/2026)
+
+- Em **Guardar**, o botão **Ver o texto para a IA** descreve a música aberta em até 1.500 letras, para colar em qualquer IA e pedir título, legenda ou ajuda com o som.
+- README com imagens do app no computador, no tablet e no celular.
+
 ## 11. Circuito pesado (25/12/2026)
 
 - Peso do começo ao fim: grave distorcido e picotado, batida em meio tempo e caixa enorme, com cordas, tímpano, metais e uma parede de sintetizadores de tempero.
